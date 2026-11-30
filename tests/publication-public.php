@@ -75,3 +75,39 @@ $setup->exec('KILL CONNECTION ' . $oldConnection);
 require_true(newsroom_upcoming_events() === [], 'Reconnected calendar leaked held copy.');
 echo "Twelve homepage readers recovered from real MySQL disconnects; held copy stayed private.\n";
 echo "Full-schema public route checks passed: detail, homepage, calendar, topics, priorities, archive, bodies and revised authorship.\n";
+
+// Same source-bound correction survives regeneration without modifying stories or publisher approvals.
+newsroom_correction_schema($db);
+$agendaUrl = 'https://www.wareham.gov/AgendaCenter/ViewFile/Item/9999?fileID=9999';
+$db->prepare('INSERT INTO meeting_artifacts (meeting_id, artifact_type, source_url, is_primary) VALUES (?, "agenda", ?, 1)')
+    ->execute([$meeting, $agendaUrl]);
+$db->exec('DELETE FROM publication_reviews WHERE story_id=' . $id);
+$db->exec('UPDATE stories SET publish_status="published", body_html="<p>Meeting starts at Town Hall, according to the posted agenda.</p>" WHERE id=' . $id);
+$beforeCorrection = newsroom_correction_snapshot($db, 'meeting_location', 'fixture-review');
+require_true($beforeCorrection !== null, 'Ordinary published meeting is not eligible for a correction.');
+$version = $beforeCorrection['version'];
+newsroom_correction_record($db, 'meeting_location', 'fixture-review', $version, 'Town Hall', 'Memorial Hall',
+    $agendaUrl, 'Corrected the meeting location.', 'fixture-publisher');
+try {
+    newsroom_correction_record($db, 'meeting_location', 'fixture-review', $version, 'Town Hall', 'Another Hall',
+        $agendaUrl, 'Correction from a stale browser tab.', 'fixture-publisher');
+    throw new LogicException('Stale correction was accepted.');
+} catch (RuntimeException $expected) {
+    require_true(str_contains($expected->getMessage(), 'Reload'), 'Unexpected stale correction failure.');
+}
+require_true(!$db->inTransaction(), 'Stale edit did not roll back.');
+$record = newsroom_correction_snapshot($db, 'meeting_location', 'fixture-review');
+require_true(count($record['entries']) === 1 && $record['entries'][0]['actor'] === 'fixture-publisher', 'Correction audit missing or duplicated.');
+$rendered = newsroom_story_by_slug('fixture-review');
+require_true(str_contains($rendered['body_html'], 'at Memorial Hall,') && $rendered['meta']['location_name'] === 'Memorial Hall',
+    'Correction did not reach the public story and location.');
+require_true(str_contains((string) $db->query('SELECT body_html FROM stories WHERE id=' . $id)->fetchColumn(), 'at Town Hall,'),
+    'Correction overwrote stored source prose.');
+$fixtureHash = public_hash($id);
+newsroom_publication_decide($id, 'approve', $fixtureHash, 'Review exact original copy');
+require_true(newsroom_correction_snapshot($db, 'meeting_location', 'fixture-review') === null, 'Reviewed story remains editable.');
+require_true(str_contains(newsroom_story_by_slug('fixture-review')['body_html'], 'at Town Hall,'), 'Reviewer-approved prose received an overlay.');
+require_true(public_hash($id) === $fixtureHash, 'Correction changed the approved fingerprint.');
+newsroom_publication_decide($id, 'withdraw', $fixtureHash, 'No longer for publication');
+require_true(newsroom_story_by_slug('fixture-review') === null, 'Correction exposed withdrawn prose.');
+echo "Correction integration checks passed: append-only audit, stale edit rejection, unchanged reviewed prose, withheld content.\n";

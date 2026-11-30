@@ -2,6 +2,12 @@ name: Deploy Public Fixes
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - web/lib/**
+      - web/public/**
+      - tests/**
+      - .github/workflows/deploy-public-fixes.yml
   push:
     branches: [main]
     paths:
@@ -41,6 +47,7 @@ jobs:
           find web -name '*.php' -print0 | xargs -0 -n1 php -l
           php tests/db-read-retry.php
           php tests/homepage-refresh.php
+          php tests/meeting-corrections.php
           python3 -m pip install PyMySQL==1.0.2
           python3 -m unittest discover -s tests -p 'test_publication.py'
           php tests/publication-review.php
@@ -49,6 +56,7 @@ jobs:
           php tests/publication-public.php
 
       - name: Upload changed files via FTPS
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           FTP_HOST: ${{ secrets.FREEHOSTIA_FTP_HOST }}
           FTP_USER: ${{ secrets.FREEHOSTIA_FTP_USER }}
@@ -89,10 +97,14 @@ jobs:
           put -O web/lib web/lib/publication.php
           put -O lib web/lib/db.php
           put -O web/lib web/lib/db.php
+          put -O lib web/lib/corrections.php
+          put -O web/lib web/lib/corrections.php
           put -O lib web/lib/content.php
           put -O web/lib web/lib/content.php
           put -O . web/public/editorial-reviews.php
           put -O web/public web/public/editorial-reviews.php
+          put -O . web/public/editorial-corrections.php
+          put -O web/public web/public/editorial-corrections.php
           put -O . web/public/editorial.php
           put -O web/public web/public/editorial.php
           put -O . web/public/editorial-opinion-edit.php
@@ -103,6 +115,8 @@ jobs:
           put -O web/public web/public/story.php
           put -O . web/public/status.php
           put -O web/public web/public/status.php
+          put -O . web/public/event.php
+          put -O web/public web/public/event.php
           put -O . web/public/calendar.php
           put -O web/public web/public/calendar.php
           put -O assets web/public/assets/styles.css
@@ -119,6 +133,8 @@ jobs:
           get lib/publication.php -o /tmp/newsroom-deployed-publication.php
           get editorial-reviews.php -o /tmp/newsroom-deployed-reviews.php
           get lib/db.php -o /tmp/newsroom-deployed-db.php
+          get lib/corrections.php -o /tmp/newsroom-deployed-corrections.php
+          get editorial-corrections.php -o /tmp/newsroom-deployed-correction-desk.php
           get lib/content.php -o /tmp/newsroom-deployed-content.php
           get index.php -o /tmp/newsroom-deployed-index.php
           bye
@@ -126,11 +142,14 @@ jobs:
           cmp web/lib/publication.php /tmp/newsroom-deployed-publication.php
           cmp web/public/editorial-reviews.php /tmp/newsroom-deployed-reviews.php
           cmp web/lib/db.php /tmp/newsroom-deployed-db.php
+          cmp web/lib/corrections.php /tmp/newsroom-deployed-corrections.php
+          cmp web/public/editorial-corrections.php /tmp/newsroom-deployed-correction-desk.php
           cmp web/lib/content.php /tmp/newsroom-deployed-content.php
           echo "Production PHP files match the repair exactly."
           grep -n 'newsroom_latest_stories' /tmp/newsroom-deployed-index.php
 
       - name: Verify live homepage
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
           python3 - <<'PYVERIFY'
           import time
@@ -148,7 +167,15 @@ jobs:
           PYVERIFY
 
       - name: Verify publisher access protection
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
           code=$(curl --silent --show-error --max-time 45 -o /tmp/newsroom-review-login.html -w '%{http_code}' https://www.warehamtimes.com/editorial-reviews.php)
           test "$code" = 401
           grep -q 'Editorial Login' /tmp/newsroom-review-login.html
+
+      - name: Verify corrections access protection
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          code=$(curl --silent --show-error --max-time 45 -o /tmp/newsroom-correction-login.html -w '%{http_code}' https://www.warehamtimes.com/editorial-corrections.php)
+          test "$code" = 401
+          grep -q 'Editorial Login' /tmp/newsroom-correction-login.html

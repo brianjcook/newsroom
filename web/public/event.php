@@ -117,9 +117,21 @@ http_response_code($event ? 200 : 404);
                         <span class="story-information__label">Source</span>
                         <span class="story-information__value"><a href="<?= htmlspecialchars((string) $event['source_url']) ?>" target="_blank" rel="noopener noreferrer">View official event listing</a></span>
                     </div>
+                    <?php if (!empty($event['remote_join_url'])): ?>
+                        <div class="story-information__row">
+                            <span class="story-information__label">Remote attendance</span>
+                            <span class="story-information__value"><a href="<?= htmlspecialchars($event['remote_join_url']) ?>">Join on Zoom</a></span>
+                        </div>
+                    <?php endif; ?>
                 </div>
 
                 <p><?= htmlspecialchars($briefIntro) ?></p>
+                <?php if (!empty($event['correction'])): ?>
+                    <p class="story-update"><strong>Correction, <?= htmlspecialchars($event['correction']['date']) ?>:</strong>
+                        <?= htmlspecialchars($event['correction']['note']) ?>
+                        <a href="<?= htmlspecialchars($event['correction']['evidence_url']) ?>">Official agenda</a>
+                    </p>
+                <?php endif; ?>
                 <?php if ($focus !== ''): ?>
                     <h3>What to Know</h3>
                     <p><?= htmlspecialchars($focus) ?></p>

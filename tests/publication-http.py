@@ -33,9 +33,14 @@ for configured, port in [(False, 8090), (True, 8091)]:
         else:
             raise AssertionError('PHP server did not start')
         assert status == (401 if configured else 503), (status, page[:1000])
+        correction_url = 'http://127.0.0.1:' + str(port) + '/editorial-corrections.php'
+        correction_status, _ = request(opener, correction_url)
+        assert correction_status == (401 if configured else 503), correction_status
         if not configured:
             continue
         request(opener, url, {'auth_action': 'login', 'editorial_user': 'publisher_test', 'editorial_password': 'local_test_password'})
+        correction_status, _ = request(opener, correction_url, {'kind': 'meeting_location', 'selector': 'fixture'})
+        assert correction_status == 403, correction_status
         status, page = request(opener, url)
         assert status == 200 and 'Publisher review' in page, (status, page[:1000])
         fields = dict(re.findall(r'<input type="hidden" name="([^"]+)" value="([^"]*)">', page))

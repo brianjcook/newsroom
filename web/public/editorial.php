@@ -235,6 +235,7 @@ if (!function_exists('newsroom_editorial_datetime')) {
         <a href="/bodies">Bodies</a>
         <a href="/archive">Archive</a>
         <a href="/editorial-reviews.php">Publisher review</a>
+        <a href="/editorial-corrections.php">Meeting corrections</a>
     </nav>
 
     <h2 class="section-heading">Newsworthiness Queue</h2>
