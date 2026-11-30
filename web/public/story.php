@@ -151,6 +151,12 @@ http_response_code($story ? 200 : 404);
                 </div>
                 <?php endif; ?>
                 <div><?= $story['body_html'] ?></div>
+                <?php if (!empty($story['correction'])): ?>
+                    <p class="story-update"><strong>Correction, <?= htmlspecialchars($story['correction']['date']) ?>:</strong>
+                        <?= htmlspecialchars($story['correction']['note']) ?>
+                        <a href="<?= htmlspecialchars($story['correction']['evidence_url']) ?>">Official agenda</a>
+                    </p>
+                <?php endif; ?>
                 <?php if ($contextBundle): ?>
                     <section class="story-context">
                         <h3><?= htmlspecialchars($contextHeading) ?></h3>

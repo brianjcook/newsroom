@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/publication.php';
+require_once __DIR__ . '/corrections.php';
 
 // Held or withdrawn copy must not remain in newly cached public responses.
 if (!headers_sent()) { header('Cache-Control: no-store, max-age=0'); }
@@ -1050,6 +1051,10 @@ function newsroom_story_meta_presenter(array $row): array
     $meetingDate = isset($row['meeting_date']) ? (string) $row['meeting_date'] : null;
     $meetingTime = isset($row['meeting_time']) ? (string) $row['meeting_time'] : null;
     $locationName = newsroom_display_location(isset($row['location_name']) ? (string) $row['location_name'] : null);
+    $correction = newsroom_correction_find($storyType === 'meeting_preview' ? newsroom_correction_target('meeting_location', $row) : null);
+    if ($correction && $locationName === $correction['old_value']) {
+        $locationName = newsroom_display_location($correction['new_value']);
+    }
     $structured = newsroom_parse_json($row['artifact_structured_json'] ?? null);
     $sourceMeta = newsroom_parse_json($row['agenda_source_meta_json'] ?? null);
     if ($sourceMeta) {
@@ -1089,6 +1094,10 @@ function newsroom_event_presenter(array $row): array
     }
     $remote = newsroom_remote_details($structured);
     $locationName = newsroom_display_location(isset($row['location_name']) ? (string) $row['location_name'] : null);
+    $correction = newsroom_correction_find(newsroom_correction_target('meeting_location', $row));
+    if ($correction && $locationName === $correction['old_value']) {
+        $locationName = newsroom_display_location($correction['new_value']);
+    }
     return [
         'id' => $row['id'],
         'title' => newsroom_public_headline((string) $row['title']),
@@ -1120,12 +1129,34 @@ function newsroom_recent_story_presenter(array $row): array
     ]);
 }
 
+function newsroom_corrected_event_description(array $row, string $description): array
+{
+    $correction = newsroom_correction_find(newsroom_correction_target('event_zoom', $row));
+    $correctionNote = $remoteJoinUrl = null;
+    if ($correction && newsroom_correction_zoom_valid($correction['new_value'])) {
+        $corrected = newsroom_correction_replace_link($description, $correction['old_value'], $correction['new_value']);
+        if ($corrected !== $description || newsroom_correction_replace_link($corrected, $correction['new_value'], '') !== $corrected) {
+            $remoteJoinUrl = $correction['new_value'];
+        }
+        if ($corrected !== $description) {
+            $description = $corrected;
+            $correctionNote = newsroom_correction_note($correction);
+        }
+    }
+
+    return [$description, $remoteJoinUrl, $correctionNote];
+}
+
 function newsroom_community_event_presenter(array $row): array
 {
     $sourceType = trim((string) ($row['source_type'] ?? 'community_event'));
     $bodyName = trim((string) ($row['body_name'] ?? ''));
     $signal = newsroom_body_signal($bodyName !== '' ? $bodyName : ucwords(str_replace('_', ' ', $sourceType)));
     $locationName = newsroom_display_location((string) ($row['address_text'] ?? $row['location_name'] ?? ''));
+
+    [$description, $remoteJoinUrl, $correctionNote] = newsroom_corrected_event_description(
+        $row, newsroom_public_summary((string) ($row['description'] ?? ''))
+    );
 
     return [
         'id' => (int) $row['id'],
@@ -1141,7 +1172,9 @@ function newsroom_community_event_presenter(array $row): array
         'source_type' => $sourceType,
         'body_name' => newsroom_public_body_name($bodyName),
         'body_signal' => $signal,
-        'description' => newsroom_public_summary((string) ($row['description'] ?? '')),
+        'description' => $description,
+        'remote_join_url' => $remoteJoinUrl,
+        'correction' => $correctionNote,
         'editorial_score' => (int) ($row['editorial_score'] ?? 0),
         'effective_score' => isset($row['effective_score']) ? (int) $row['effective_score'] : (int) ($row['score_override'] ?? $row['editorial_score'] ?? 0),
         'suggested_coverage_mode' => (string) ($row['suggested_coverage_mode'] ?? 'calendar_only'),
@@ -1578,6 +1611,7 @@ function newsroom_story_by_slug(string $slug): ?array
             s.dek,
             s.summary,
             s.body_html,
+            EXISTS(SELECT 1 FROM publication_reviews pr WHERE pr.story_id = s.id) AS has_publisher_review,
             s.topic_tags_json,
             s.published_at,
             s.display_date,
@@ -1648,6 +1682,18 @@ function newsroom_story_by_slug(string $slug): ?array
     $story['summary'] = newsroom_public_summary((string) ($story['summary'] ?? ''));
     $story['body_html'] = newsroom_public_html((string) ($story['body_html'] ?? ''));
     $story['body_name'] = newsroom_public_body_name((string) ($story['body_name'] ?? ''));
+    // Already-reviewed stories deliberately receive no post-approval prose changes.
+    $target = $story['story_type'] === 'meeting_preview' && empty($story['has_publisher_review'])
+        ? newsroom_correction_target('meeting_location', $story)
+        : null;
+    $correction = newsroom_correction_find($target);
+    if ($correction) {
+        $correctedBody = newsroom_correction_story_match($story['body_html'], $correction);
+        if ($correctedBody !== $story['body_html']) {
+            $story['body_html'] = $correctedBody;
+            $story['correction'] = newsroom_correction_note($correction);
+        }
+    }
     $story['meta'] = newsroom_story_meta_presenter($story);
     $story['topics'] = newsroom_parse_topics($story['topic_tags_json'] ?? null);
     $story['label'] = newsroom_story_label($story);
@@ -3230,7 +3276,7 @@ function newsroom_archive_results(array $filters = [], int $limit = 100): array
                 s.public_label,
                 s.byline_name,
                 s.byline_title,
-                s.summary AS summary_text,
+                s.summary AS summary_text, NULL AS source_url, NULL AS source_type,
                 COALESCE(gb.normalized_name, m.governing_body, "") AS body_name,
                 COALESCE(s.sort_date, s.display_date, s.published_at) AS occurs_at,
                 s.topic_tags_json,
@@ -3251,7 +3297,7 @@ function newsroom_archive_results(array $filters = [], int $limit = 100): array
                 ce.public_label,
                 ce.byline_name,
                 ce.byline_title,
-                ce.description AS summary_text,
+                ce.description AS summary_text, ce.source_url, ce.source_type,
                 COALESCE(ce.body_name, ce.source_category, "") AS body_name,
                 ce.starts_at AS occurs_at,
                 ce.topic_tags_json,
@@ -3301,6 +3347,12 @@ function newsroom_archive_results(array $filters = [], int $limit = 100): array
     foreach ($rows as &$row) {
         $row['title'] = newsroom_public_headline((string) ($row['title'] ?? ''));
         $row['summary_text'] = newsroom_public_summary((string) ($row['summary_text'] ?? ''));
+        if ($row['entity_type'] === 'community_event') {
+            [$row['summary_text']] = newsroom_corrected_event_description([
+                'id' => $row['entity_id'], 'starts_at' => $row['occurs_at'],
+                'source_url' => $row['source_url'], 'source_type' => $row['source_type'],
+            ], $row['summary_text']);
+        }
         $row['body_name'] = newsroom_public_body_name((string) ($row['body_name'] ?? ''));
         $row['effective_score'] = isset($row['score_override']) && $row['score_override'] !== null ? (int) $row['score_override'] : (int) $row['editorial_score'];
         $row['topics'] = newsroom_parse_topics($row['topic_tags_json'] ?? null);
@@ -4794,7 +4846,11 @@ function newsroom_governing_body_bundle(string $slug): ?array
     $storiesStatement->execute([':id' => (int) $body['id']]);
 
     $eventsStatement = newsroom_db()->prepare(
-        'SELECT id, title, starts_at, location_name, body_name, source_url, description
+        'SELECT id, title, starts_at, location_name, body_name, source_url, description,
+            (SELECT COALESCE(d.document_url, ma.source_url)
+             FROM meeting_artifacts ma LEFT JOIN documents d ON d.id = ma.document_id
+             WHERE ma.meeting_id = ce.meeting_id AND ma.artifact_type = "agenda"
+             ORDER BY ma.is_primary DESC, ma.posted_at DESC, ma.id DESC LIMIT 1) AS agenda_url
          FROM calendar_events ce
          WHERE ce.governing_body_id = :id AND ce.starts_at >= NOW() AND ce.status = "scheduled"
            AND ' . newsroom_publication_meeting_visibility_sql('ce.meeting_id') . '
