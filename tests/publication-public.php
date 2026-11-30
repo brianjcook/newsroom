@@ -77,6 +77,7 @@ echo "Twelve homepage readers recovered from real MySQL disconnects; held copy s
 echo "Full-schema public route checks passed: detail, homepage, calendar, topics, priorities, archive, bodies and revised authorship.\n";
 
 // Same source-bound correction survives regeneration without modifying stories or publisher approvals.
+$db = newsroom_db(); // The reconnection fixture above intentionally killed the old handle.
 newsroom_correction_schema($db);
 $agendaUrl = 'https://www.wareham.gov/AgendaCenter/ViewFile/Item/9999?fileID=9999';
 $db->prepare('INSERT INTO meeting_artifacts (meeting_id, artifact_type, source_url, is_primary) VALUES (?, "agenda", ?, 1)')
