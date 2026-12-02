@@ -152,7 +152,7 @@ function newsroom_pill_style(array $signal): string
                             <p><?= htmlspecialchars((string) $event['location_name']) ?></p>
                         <?php endif; ?>
                         <?php if (!empty($event['remote_join_url'])): ?>
-                            <p><a href="<?= htmlspecialchars($event['remote_join_url']) ?>">Join on Zoom</a></p>
+                            <p><a href="<?= htmlspecialchars($event['remote_join_url']) ?>"><?= htmlspecialchars($event['remote_join_label']) ?></a></p>
                         <?php endif; ?>
                         <?php if (!empty($event['description'])): ?>
                             <p class="calendar-row__summary"><?= htmlspecialchars(newsroom_truncate_text((string) $event['description'], 280)) ?></p>
