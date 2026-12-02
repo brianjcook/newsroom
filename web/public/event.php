@@ -120,7 +120,7 @@ http_response_code($event ? 200 : 404);
                     <?php if (!empty($event['remote_join_url'])): ?>
                         <div class="story-information__row">
                             <span class="story-information__label">Remote attendance</span>
-                            <span class="story-information__value"><a href="<?= htmlspecialchars($event['remote_join_url']) ?>">Join on Zoom</a></span>
+                            <span class="story-information__value"><a href="<?= htmlspecialchars($event['remote_join_url']) ?>"><?= htmlspecialchars($event['remote_join_label']) ?></a></span>
                         </div>
                     <?php endif; ?>
                 </div>

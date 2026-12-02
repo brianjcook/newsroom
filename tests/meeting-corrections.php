@@ -84,4 +84,27 @@ foreach ([['has_publisher_review' => true], ['story_type' => 'minutes_recap'], [
         'Preview correction applied outside its source, date, or publication eligibility');
 }
 
-echo "Meeting correction fixtures passed: scoped venue, preserved agenda item, correct Zoom href, changed-source abstention.\n";
+$school = [
+    'id' => 257009, 'title' => 'Middle School Council Meeting Agenda 12-08-26',
+    'body_name' => 'Middle School Council', 'starts_at' => '2026-12-03 17:00:00',
+    'source_type' => 'official_meeting', 'source_url' => 'https://www.wareham.gov/Calendar.aspx?EID=2066',
+    'address_text' => 'Google Meet Meeting See Agenda for Details Wareham, MA 02571',
+];
+$event = newsroom_community_event_presenter($school);
+confirm_correction($event['title'] === 'Wareham Middle School Council Meeting, December 3'
+    && $event['starts_at'] === $school['starts_at']
+    && $event['location_name'] === 'Virtual via Google Meet' && $event['location_map_url'] === null,
+    'Wrong school council title, time, or virtual venue');
+confirm_correction($event['remote_join_url'] === 'https://meet.google.com/jgt-nadg-xue'
+    && $event['remote_join_label'] === 'Join on Google Meet'
+    && $event['correction']['evidence_url'] === 'https://www.wareham.gov/DocumentCenter/View/9404',
+    'School council join link or evidence missing');
+foreach ([['id' => 257010], ['source_type' => 'community_event'], ['starts_at' => '2026-12-03 18:00:00'],
+    ['title' => 'Updated notice'], ['source_url' => 'https://www.wareham.gov/Calendar.aspx?EID=2067'],
+    ['address_text' => 'New official location'], ['description' => 'Use https://meet.google.com/new-meet-url']] as $override) {
+    $event = newsroom_community_event_presenter(array_replace($school, $override));
+    confirm_correction($event['correction'] === null && $event['remote_join_url'] === null,
+        'School council correction applied to updated or different source data');
+}
+
+echo "Meeting correction fixtures passed: scoped venue, Zoom and Meet access, changed-source abstention.\n";

@@ -1147,6 +1147,31 @@ function newsroom_corrected_event_description(array $row, string $description): 
     return [$description, $remoteJoinUrl, $correctionNote];
 }
 
+/** Match the one town listing whose heading conflicts with its attached agenda. */
+function newsroom_school_council_correction(array $row): ?array
+{
+    $target = newsroom_correction_target('event_zoom', $row);
+    if (($target['target'] ?? '') !== '257009:2026-12-03'
+        || ($target['source_key'] ?? '') !== 'calendar:2066'
+        || ($row['starts_at'] ?? '') !== '2026-12-03 17:00:00'
+        || ($row['title'] ?? '') !== 'Middle School Council Meeting Agenda 12-08-26'
+        || !in_array(newsroom_display_location((string) ($row['address_text'] ?? $row['location_name'] ?? '')),
+            ['Google Meet Meeting See Agenda for Details Wareham, MA 02571'], true)
+        || preg_match('~https?://|meet\.google\.com~i', (string) ($row['description'] ?? ''))) {
+        return null;
+    }
+    return [
+        'title' => 'Wareham Middle School Council Meeting, December 3',
+        'summary' => 'The Wareham Middle School Council meets virtually on Thursday, December 3, 2026 at 5:00 PM.',
+        'join_url' => 'https://meet.google.com/jgt-nadg-xue',
+        'note' => newsroom_correction_note([
+            'note' => 'The title previously said December 8. The town calendar and school agenda confirm December 3 at 5 p.m. The agenda provides the Google Meet link.',
+            'evidence_url' => 'https://www.wareham.gov/DocumentCenter/View/9404',
+            'created_at' => '2026-12-02',
+        ]),
+    ];
+}
+
 function newsroom_community_event_presenter(array $row): array
 {
     $sourceType = trim((string) ($row['source_type'] ?? 'community_event'));
@@ -1157,16 +1182,23 @@ function newsroom_community_event_presenter(array $row): array
     [$description, $remoteJoinUrl, $correctionNote] = newsroom_corrected_event_description(
         $row, newsroom_public_summary((string) ($row['description'] ?? ''))
     );
+    $schoolCouncil = $remoteJoinUrl === null ? newsroom_school_council_correction($row) : null;
+    if ($schoolCouncil !== null) {
+        $locationName = 'Virtual via Google Meet';
+        $description = $schoolCouncil['summary'];
+        $remoteJoinUrl = $schoolCouncil['join_url'];
+        $correctionNote = $schoolCouncil['note'];
+    }
 
     return [
         'id' => (int) $row['id'],
-        'title' => newsroom_public_headline((string) $row['title']),
+        'title' => $schoolCouncil['title'] ?? newsroom_public_headline((string) $row['title']),
         'slug' => (string) ($row['slug'] ?? ''),
         'local_url' => newsroom_community_event_url($row),
         'starts_at' => (string) $row['starts_at'],
         'ends_at' => (string) ($row['ends_at'] ?? ''),
         'location_name' => $locationName,
-        'location_map_url' => newsroom_google_maps_url($locationName),
+        'location_map_url' => $schoolCouncil === null ? newsroom_google_maps_url($locationName) : null,
         'source_url' => (string) $row['source_url'],
         'source_category' => (string) ($row['source_category'] ?? ''),
         'source_type' => $sourceType,
@@ -1174,6 +1206,7 @@ function newsroom_community_event_presenter(array $row): array
         'body_signal' => $signal,
         'description' => $description,
         'remote_join_url' => $remoteJoinUrl,
+        'remote_join_label' => $schoolCouncil === null ? 'Join on Zoom' : 'Join on Google Meet',
         'correction' => $correctionNote,
         'editorial_score' => (int) ($row['editorial_score'] ?? 0),
         'effective_score' => isset($row['effective_score']) ? (int) $row['effective_score'] : (int) ($row['score_override'] ?? $row['editorial_score'] ?? 0),
@@ -3286,7 +3319,7 @@ function newsroom_archive_results(array $filters = [], int $limit = 100): array
                 s.public_label,
                 s.byline_name,
                 s.byline_title,
-                s.summary AS summary_text, NULL AS source_url, NULL AS source_type,
+                s.summary AS summary_text, NULL AS source_url, NULL AS source_type, NULL AS address_text,
                 COALESCE(gb.normalized_name, m.governing_body, "") AS body_name,
                 COALESCE(s.sort_date, s.display_date, s.published_at) AS occurs_at,
                 s.topic_tags_json,
@@ -3307,7 +3340,7 @@ function newsroom_archive_results(array $filters = [], int $limit = 100): array
                 ce.public_label,
                 ce.byline_name,
                 ce.byline_title,
-                ce.description AS summary_text, ce.source_url, ce.source_type,
+                ce.description AS summary_text, ce.source_url, ce.source_type, ce.address_text,
                 COALESCE(ce.body_name, ce.source_category, "") AS body_name,
                 ce.starts_at AS occurs_at,
                 ce.topic_tags_json,
@@ -3358,10 +3391,17 @@ function newsroom_archive_results(array $filters = [], int $limit = 100): array
         $row['title'] = newsroom_public_headline((string) ($row['title'] ?? ''));
         $row['summary_text'] = newsroom_public_summary((string) ($row['summary_text'] ?? ''));
         if ($row['entity_type'] === 'community_event') {
-            [$row['summary_text']] = newsroom_corrected_event_description([
-                'id' => $row['entity_id'], 'starts_at' => $row['occurs_at'],
+            $source = [
+                'id' => $row['entity_id'], 'starts_at' => $row['occurs_at'], 'title' => $row['title'],
                 'source_url' => $row['source_url'], 'source_type' => $row['source_type'],
-            ], $row['summary_text']);
+                'address_text' => $row['address_text'], 'description' => $row['summary_text'],
+            ];
+            [$row['summary_text']] = newsroom_corrected_event_description($source, $row['summary_text']);
+            $schoolCouncil = newsroom_school_council_correction($source);
+            if ($schoolCouncil !== null) {
+                $row['title'] = $schoolCouncil['title'];
+                $row['summary_text'] = $schoolCouncil['summary'];
+            }
         }
         $row['body_name'] = newsroom_public_body_name((string) ($row['body_name'] ?? ''));
         $row['effective_score'] = isset($row['score_override']) && $row['score_override'] !== null ? (int) $row['score_override'] : (int) $row['editorial_score'];
