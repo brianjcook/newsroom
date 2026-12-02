@@ -15,7 +15,7 @@ function newsroom_correction_source(string $url, string $kind): string
     }
     parse_str($parts['query'] ?? '', $query);
     $path = $parts['path'] ?? '';
-    if ($kind === 'meeting_location' && preg_match('~^/AgendaCenter/ViewFile/Item/([0-9]+)$~iD', $path, $matches)
+    if (in_array($kind, ['meeting_location', 'meeting_zoom'], true) && preg_match('~^/AgendaCenter/ViewFile/Item/([0-9]+)$~iD', $path, $matches)
         && isset($query['fileID']) && is_string($query['fileID']) && ctype_digit($query['fileID'])) {
         return 'agenda:' . $matches[1] . ':' . $query['fileID'];
     }
@@ -28,7 +28,7 @@ function newsroom_correction_source(string $url, string $kind): string
 
 function newsroom_correction_target(string $kind, array $row): ?array
 {
-    if ($kind === 'meeting_location') {
+    if (in_array($kind, ['meeting_location', 'meeting_zoom'], true)) {
         $body = strtolower(newsroom_public_body_name((string) ($row['body_name'] ?? '')));
         $day = substr((string) ($row['meeting_date'] ?? $row['starts_at'] ?? ''), 0, 10);
         $sourceUrl = (string) ($row['agenda_url'] ?? '');
@@ -69,6 +69,20 @@ function newsroom_correction_seed(array $target): ?array
             'evidence_url' => 'https://www.wareham.gov/AgendaCenter/ViewFile/Item/924?fileID=2083',
             'note' => 'The remote-attendance link has been corrected to match the official agenda.',
             'created_at' => '2026-11-30',
+        ],
+        'event_zoom|257006:2026-12-02|calendar:2068' => [
+            'old_value' => 'https://us02web.zoom.us/j/85387402955?pwd=NzFNc0NsUzVvQ2JZa1N5cHVxUmZKUT 09',
+            'new_value' => 'https://us02web.zoom.us/j/85387402955?pwd=NzFNc0NsUzVvQ2JZa1N5cHVxUmZKUT09',
+            'evidence_url' => 'https://www.wareham.gov/AgendaCenter/ViewFile/Item/926?fileID=2085',
+            'note' => 'The remote-attendance link has been corrected to match the official agenda.',
+            'created_at' => '2026-12-02',
+        ],
+        'meeting_zoom|conservation commission:2026-12-02|agenda:926:2085' => [
+            'old_value' => 'https://us02web.zoom.us/j/85387402955?pwd=NzFNc0NsUzVvQ2JZa1N5cHVxUmZKUT',
+            'new_value' => 'https://us02web.zoom.us/j/85387402955?pwd=NzFNc0NsUzVvQ2JZa1N5cHVxUmZKUT09',
+            'evidence_url' => 'https://www.wareham.gov/AgendaCenter/ViewFile/Item/926?fileID=2085',
+            'note' => 'The remote-attendance link has been corrected to match the official agenda.',
+            'created_at' => '2026-12-02',
         ],
     ];
     return $seeds[$key] ?? null;
@@ -143,6 +157,30 @@ function newsroom_correction_story_match(string $html, array $correction): strin
         return $html;
     }
     return str_replace($needle, ' at ' . $new . ', according to the posted agenda.', $html);
+}
+
+/** Leave publisher-reviewed copies and changed agenda sources untouched. */
+function newsroom_correction_preview_zoom(array $row, array $remote, string $html): array
+{
+    $target = ($row['story_type'] ?? '') === 'meeting_preview' && empty($row['has_publisher_review'])
+        ? newsroom_correction_target('meeting_zoom', $row)
+        : null;
+    $correction = newsroom_correction_find($target);
+    $note = null;
+    if ($correction && newsroom_correction_zoom_valid($correction['new_value'])) {
+        if (($remote['join_url'] ?? null) === $correction['old_value']) {
+            $remote['join_url'] = $correction['new_value'];
+            $note = newsroom_correction_note($correction);
+        }
+        $old = htmlspecialchars($correction['old_value'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $new = htmlspecialchars($correction['new_value'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $needle = 'Join via Zoom: <a href="' . $old . '">' . $old . '</a>';
+        if (substr_count($html, $needle) === 1) {
+            $html = str_replace($needle, 'Join via Zoom: <a href="' . $new . '">' . $new . '</a>', $html);
+            $note = newsroom_correction_note($correction);
+        }
+    }
+    return [$remote, $html, $note];
 }
 
 function newsroom_correction_note(array $correction): array
