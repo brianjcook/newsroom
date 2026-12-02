@@ -56,4 +56,32 @@ foreach ([['id' => 250606], ['source_type' => 'community_event'], ['starts_at' =
 confirm_correction(newsroom_correction_replace_link('x' . $oldZoom, $oldZoom, $zoom) === 'x' . $oldZoom, 'Partial URL replaced');
 confirm_correction(newsroom_correction_replace_link($oldZoom . 'suffix', $oldZoom, $zoom) === $oldZoom . 'suffix', 'Longer URL replaced');
 confirm_correction(!newsroom_correction_zoom_valid('https://zoom.us.example.org/j/83258925070'), 'Untrusted link accepted');
+
+$wrappedPrefix = 'https://us02web.zoom.us/j/85387402955?pwd=NzFNc0NsUzVvQ2JZa1N5cHVxUmZKUT';
+$fullConservationUrl = $wrappedPrefix . '09';
+$conservationEvent = [
+    'id' => 257006, 'title' => 'Conservation Commission Public Hearing',
+    'body_name' => 'Conservation Commission', 'starts_at' => '2026-12-02 18:00:00',
+    'source_type' => 'official_meeting', 'source_url' => 'https://www.wareham.gov/Calendar.aspx?EID=2068',
+    'description' => 'To join remotely: ' . $wrappedPrefix . ' 09 Meeting ID: 853 8740 2955',
+];
+$presented = newsroom_community_event_presenter($conservationEvent);
+confirm_correction($presented['remote_join_url'] === $fullConservationUrl, 'Wrapped event link was not restored');
+confirm_correction(str_contains($presented['description'], $fullConservationUrl . ' Meeting ID'), 'Event description still contains a split token');
+confirm_correction(!empty($presented['correction']['evidence_url']), 'Event correction note missing');
+confirm_correction(!str_contains(newsroom_community_event_editorial_note($presented), 'outdoor'), 'Public hearing called an outdoor program');
+$preview = [
+    'story_type' => 'meeting_preview', 'meeting_date' => '2026-12-02',
+    'body_name' => 'Conservation Commission', 'agenda_url' => 'https://www.wareham.gov/AgendaCenter/ViewFile/Item/926?fileID=2085',
+];
+$remote = ['join_url' => $wrappedPrefix, 'passcode' => '042547'];
+$html = '<p>Join via Zoom: <a href="' . $wrappedPrefix . '">' . $wrappedPrefix . '</a><br>Meeting ID</p>';
+[$correctRemote, $correctHtml, $correctNote] = newsroom_correction_preview_zoom($preview, $remote, $html);
+confirm_correction($correctRemote['join_url'] === $fullConservationUrl && $correctRemote['passcode'] === '042547', 'Preview metadata wrong');
+confirm_correction(str_contains($correctHtml, 'href="' . $fullConservationUrl . '"') && !empty($correctNote['evidence_url']), 'Preview body or note wrong');
+foreach ([['has_publisher_review' => true], ['story_type' => 'minutes_recap'], ['meeting_date' => '2026-12-03'], ['agenda_url' => 'https://www.wareham.gov/AgendaCenter/ViewFile/Item/926?fileID=2086']] as $override) {
+    confirm_correction(newsroom_correction_preview_zoom(array_replace($preview, $override), $remote, $html) === [$remote, $html, null],
+        'Preview correction applied outside its source, date, or publication eligibility');
+}
+
 echo "Meeting correction fixtures passed: scoped venue, preserved agenda item, correct Zoom href, changed-source abstention.\n";

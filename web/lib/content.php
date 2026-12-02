@@ -1339,6 +1339,10 @@ function newsroom_public_event_reason(string $reason, array $event): ?string
 
 function newsroom_community_event_editorial_note(array $event): string
 {
+    if (($event['source_type'] ?? '') === 'official_meeting') {
+        return 'This is a public meeting. See the official listing for attendance details.';
+    }
+
     $text = strtolower(trim((string) ($event['title'] ?? '') . ' ' . (string) ($event['description'] ?? '')));
     if (preg_match('/\b(butterfly|trail|land trust|wildlife|conservation)\b/', $text)) {
         return 'This event stands out as a seasonal outdoor program tied to local land, wildlife, and conservation.';
@@ -1695,6 +1699,12 @@ function newsroom_story_by_slug(string $slug): ?array
         }
     }
     $story['meta'] = newsroom_story_meta_presenter($story);
+    [$story['meta']['remote'], $story['body_html'], $remoteNote] = newsroom_correction_preview_zoom(
+        $story, $story['meta']['remote'], $story['body_html']
+    );
+    if ($remoteNote !== null) {
+        $story['correction'] = $remoteNote;
+    }
     $story['topics'] = newsroom_parse_topics($story['topic_tags_json'] ?? null);
     $story['label'] = newsroom_story_label($story);
     $story['byline'] = newsroom_story_byline($story);
