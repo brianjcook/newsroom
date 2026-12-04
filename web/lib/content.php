@@ -1086,6 +1086,14 @@ function newsroom_story_meta_presenter(array $row): array
 
 function newsroom_event_presenter(array $row): array
 {
+    if (newsroom_correction_source((string) ($row['agenda_url'] ?? ''), 'meeting_location') === 'agenda:930:2089'
+        && stripos((string) ($row['story_summary'] ?? ''), 'possible vote') !== false) {
+        $copy = newsroom_housing_preview_correction('affordable-housing-trust-to-discuss-discussion-and-and-possible-vote');
+        if ($copy !== null) {
+            $row['story_summary'] = $copy['summary'];
+            $row['story_dek'] = $copy['dek'];
+        }
+    }
     $bodyName = (string) ($row['body_name'] ?? '');
     $signal = newsroom_body_signal($bodyName);
     $structured = newsroom_parse_json($row['agenda_structured_json'] ?? null);
@@ -1118,8 +1126,57 @@ function newsroom_event_presenter(array $row): array
     ];
 }
 
+/**
+ * Serve the verified edition while the host worker regenerates the stored preview.
+ * Always defer to revised agendas, reviewed stories, and newer stored copy.
+ */
+function newsroom_housing_preview_correction(string $slug): ?array
+{
+    if ($slug !== 'affordable-housing-trust-to-discuss-discussion-and-and-possible-vote') {
+        return null;
+    }
+    static $checked = false;
+    static $copy = null;
+    if ($checked) {
+        return $copy;
+    }
+    $rows = newsroom_db_read(
+        'SELECT s.headline, COALESCE(d.document_url, ma.source_url) AS agenda_url
+           FROM stories s
+           JOIN meetings m ON m.id = s.meeting_id
+           JOIN meeting_artifacts ma ON ma.meeting_id = m.id AND ma.artifact_type = "agenda"
+           LEFT JOIN documents d ON d.id = ma.document_id
+          WHERE s.slug = :slug AND s.story_type = "meeting_preview" AND s.publish_status = "published"
+            AND m.meeting_date = "2026-12-08"
+            AND NOT EXISTS (SELECT 1 FROM publication_reviews pr WHERE pr.story_id = s.id)
+          ORDER BY ma.is_primary DESC, ma.posted_at DESC, ma.id DESC LIMIT 1',
+        [':slug' => $slug]
+    );
+    $checked = true;
+    $record = $rows[0] ?? [];
+    if (newsroom_correction_source((string) ($record['agenda_url'] ?? ''), 'meeting_location') !== 'agenda:930:2089'
+        || stripos((string) ($record['headline'] ?? ''), 'possible vote') === false) {
+        return null;
+    }
+    $copy = [
+        'headline' => 'Affordable Housing Trust to hear Cranberry Manor and Cromesett Landing proposals',
+        'dek' => 'Two housing projects are on the agenda for the trust’s December 8 meeting.',
+        'summary' => 'The trust has scheduled presentations on the second phase of Cranberry Manor and on Cromesett Landing at 28 Nicolas Drive. The agenda allows for a vote after each presentation.',
+        'body_html' => '<p>Noelle Humphries is scheduled to present the second phase of Cranberry Manor. Carol Marine of CHAPA is scheduled to present Cromesett Landing. The agenda does not specify what action the trust might take on either request.</p>'
+            . '<p>Members will also discuss town properties that could be developed for affordable housing and receive an update on 6 Chapel Lane.</p>'
+            . '<p>The meeting is scheduled for 9 a.m. Tuesday, December 8, in Room 27 at Town Hall, 54 Marion Road.</p>',
+        'correction' => newsroom_correction_note([
+            'note' => 'An earlier version omitted the names of the two project requests.',
+            'evidence_url' => $record['agenda_url'],
+            'created_at' => '2026-12-04',
+        ]),
+    ];
+    return $copy;
+}
+
 function newsroom_recent_story_presenter(array $row): array
 {
+    $row = array_replace($row, newsroom_housing_preview_correction((string) ($row['slug'] ?? '')) ?? []);
     $row['headline'] = newsroom_public_headline((string) ($row['headline'] ?? ''));
     $row['dek'] = newsroom_public_summary((string) ($row['dek'] ?? ''));
     $row['summary'] = newsroom_public_summary((string) ($row['summary'] ?? ''));
@@ -1746,6 +1803,7 @@ function newsroom_story_by_slug(string $slug): ?array
         return null;
     }
 
+    $story = array_replace($story, newsroom_housing_preview_correction($slug) ?? []);
     $story['headline'] = newsroom_public_headline((string) ($story['headline'] ?? ''));
     $story['dek'] = newsroom_public_summary((string) ($story['dek'] ?? ''));
     $story['summary'] = newsroom_public_summary((string) ($story['summary'] ?? ''));
@@ -3420,6 +3478,11 @@ function newsroom_archive_results(array $filters = [], int $limit = 100): array
 
     $rows = $statement->fetchAll();
     foreach ($rows as &$row) {
+        $copy = $row['entity_type'] === 'story' ? newsroom_housing_preview_correction((string) $row['slug']) : null;
+        if ($copy !== null) {
+            $row['title'] = $copy['headline'];
+            $row['summary_text'] = $copy['summary'];
+        }
         $row['title'] = newsroom_public_headline((string) ($row['title'] ?? ''));
         $row['summary_text'] = newsroom_public_summary((string) ($row['summary_text'] ?? ''));
         if ($row['entity_type'] === 'community_event') {
