@@ -277,7 +277,11 @@ function newsroom_maybe_trigger_worker_refresh(): void
         $needsContextBootstrap = false;
     }
 
-    if (!$needsContextBootstrap && is_int($finishedAt) && $finishedAt > ($now - 43200)) {
+    // Regenerate stored stories after a publishing update, even during the usual refresh interval.
+    $publisherPath = $root . DIRECTORY_SEPARATOR . 'worker' . DIRECTORY_SEPARATOR . 'newsroom' . DIRECTORY_SEPARATOR . 'publish.py';
+    $publisherUpdatedAt = is_file($publisherPath) ? filemtime($publisherPath) : false;
+    $publisherChanged = is_int($publisherUpdatedAt) && is_int($startedAt) && $publisherUpdatedAt > $startedAt;
+    if (!$needsContextBootstrap && !$publisherChanged && is_int($finishedAt) && $finishedAt > ($now - 43200)) {
         return;
     }
 
