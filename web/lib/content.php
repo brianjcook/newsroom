@@ -1172,6 +1172,28 @@ function newsroom_school_council_correction(array $row): ?array
     ];
 }
 
+/** Match the imported Upper Cape Tech listing whose venue disagrees with the official agenda. */
+function newsroom_upper_cape_venue_correction(array $row): ?array
+{
+    $target = newsroom_correction_target('event_zoom', $row);
+    $old = '220 Sandwich Road Canalside Dining room Wareham, MA 02571';
+    if (($target['target'] ?? '') !== '258187:2026-12-10'
+        || ($target['source_key'] ?? '') !== 'calendar:2072'
+        || ($row['starts_at'] ?? '') !== '2026-12-10 18:15:00'
+        || strcasecmp(newsroom_display_location((string) ($row['address_text'] ?? $row['location_name'] ?? '')), $old) !== 0) {
+        return null;
+    }
+    return [
+        'old' => $old,
+        'location' => 'Canalside Dining Room, 220 Sandwich Road, Bourne, MA 02532',
+        'note' => newsroom_correction_note([
+            'note' => 'The listing previously gave Wareham as the town. The official agenda places the meeting in Bourne.',
+            'evidence_url' => 'https://www.bourne-ma.gov/AgendaCenter/ViewFile/Agenda/_12102026-1544?packet=true',
+            'created_at' => '2026-12-03',
+        ]),
+    ];
+}
+
 function newsroom_community_event_presenter(array $row): array
 {
     $sourceType = trim((string) ($row['source_type'] ?? 'community_event'));
@@ -1182,6 +1204,12 @@ function newsroom_community_event_presenter(array $row): array
     [$description, $remoteJoinUrl, $correctionNote] = newsroom_corrected_event_description(
         $row, newsroom_public_summary((string) ($row['description'] ?? ''))
     );
+    $upperCape = newsroom_upper_cape_venue_correction($row);
+    if ($upperCape !== null) {
+        $locationName = $upperCape['location'];
+        $description = str_ireplace($upperCape['old'], $upperCape['location'], $description);
+        $correctionNote = $upperCape['note'];
+    }
     $schoolCouncil = $remoteJoinUrl === null ? newsroom_school_council_correction($row) : null;
     if ($schoolCouncil !== null) {
         $locationName = 'Virtual via Google Meet';
@@ -3397,6 +3425,10 @@ function newsroom_archive_results(array $filters = [], int $limit = 100): array
                 'address_text' => $row['address_text'], 'description' => $row['summary_text'],
             ];
             [$row['summary_text']] = newsroom_corrected_event_description($source, $row['summary_text']);
+            $upperCape = newsroom_upper_cape_venue_correction($source);
+            if ($upperCape !== null) {
+                $row['summary_text'] = str_ireplace($upperCape['old'], $upperCape['location'], $row['summary_text']);
+            }
             $schoolCouncil = newsroom_school_council_correction($source);
             if ($schoolCouncil !== null) {
                 $row['title'] = $schoolCouncil['title'];
