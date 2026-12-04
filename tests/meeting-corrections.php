@@ -107,4 +107,29 @@ foreach ([['id' => 257010], ['source_type' => 'community_event'], ['starts_at' =
         'School council correction applied to updated or different source data');
 }
 
+$upperCape = [
+    'id' => 258187, 'title' => 'Upper Cape Cod Regional Technical School Meeting Agenda 12-10-2026',
+    'starts_at' => '2026-12-10 18:15:00', 'source_type' => 'official_meeting',
+    'source_url' => 'https://www.wareham.gov/Calendar.aspx?EID=2072&month=12&year=2026&day=3&calType=0',
+    'address_text' => '220 Sandwich Road Canalside Dining room Wareham, MA 02571',
+    'description' => 'The meeting is at 220 Sandwich Road Canalside Dining room Wareham, MA 02571.',
+];
+$bournesite = 'Canalside Dining Room, 220 Sandwich Road, Bourne, MA 02532';
+$event = newsroom_community_event_presenter($upperCape);
+confirm_correction($event['location_name'] === $bournesite
+    && $event['location_map_url'] === newsroom_google_maps_url($bournesite)
+    && $event['starts_at'] === $upperCape['starts_at']
+    && $event['title'] === $upperCape['title'],
+    'Upper Cape correction must fix the location and map without changing title or time');
+confirm_correction(strpos($event['description'], $bournesite) !== false
+    && strpos($event['description'], 'Wareham, MA 02571') === false
+    && $event['correction']['evidence_url'] === 'https://www.bourne-ma.gov/AgendaCenter/ViewFile/Agenda/_12102026-1544?packet=true',
+    'Upper Cape correction must fix the description and link the official agenda');
+foreach ([['id' => 258291], ['source_type' => 'community_event'], ['starts_at' => '2026-12-10 19:00:00'],
+    ['source_url' => 'https://www.wareham.gov/Calendar.aspx?EID=2073'],
+    ['address_text' => $bournesite]] as $override) {
+    confirm_correction(newsroom_upper_cape_venue_correction(array_replace($upperCape, $override)) === null,
+        'Upper Cape correction applied to updated or different source data');
+}
+
 echo "Meeting correction fixtures passed: scoped venue, Zoom and Meet access, changed-source abstention.\n";
