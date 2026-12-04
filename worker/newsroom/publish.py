@@ -1830,6 +1830,8 @@ def _looks_garbled(text: str) -> bool:
 
 def _is_low_value_focus_line(text: str) -> bool:
     lowered = _normalize_item_text(text).lower()
+    if re.fullmatch(r"(?:discussion(?:\s+and)*\s+(?:possible\s+)?vote|next steps)[\s.:;]*", lowered):
+        return True
     if not lowered:
         return True
     if re.search(r"^(monday|tuesday|wednesday|thursday|friday|saturday|sunday),?\s+[a-z]+\s+\d{1,2}(?:st|nd|rd|th)?", lowered):
@@ -2916,8 +2918,12 @@ def _focus_list_block(items: List[Dict[str, object]], heading: str) -> str:
         return ""
 
     bullets = []
+    seen_sentences = set()
     for item in items:
         text = html.escape(_focus_sentence(item))
+        if text in seen_sentences:
+            continue
+        seen_sentences.add(text)
         reason = _focus_reason(list(item.get("reasons") or []))
         if reason:
             bullets.append("<li>{}<span class=\"story-note story-note--why\">Why it matters: {}.</span></li>".format(text, html.escape(reason)))
@@ -3136,6 +3142,24 @@ def _build_story_copy(meeting: Dict[str, object], source_item: Dict[str, object]
     meeting_time = _format_time(meeting["meeting_time"])
     location = _display_location(str(meeting["location_name"] or "")) or "a location not listed in the source"
     source_url = source_item["canonical_url"]
+    # This edition was checked against both project requests on the town's posted agenda.
+    if (story_type == "meeting_preview" and meeting["meeting_date"] == "2026-12-08"
+            and source_url == "https://www.wareham.gov/AgendaCenter/ViewFile/Item/930?fileID=2089"):
+        source_text = " ".join(extraction["body_text"].lower().split())
+        if "cranberry manor" in source_text and "cromesett landing" in source_text:
+            headline = "Affordable Housing Trust to hear Cranberry Manor and Cromesett Landing proposals"
+            dek = "Two housing projects are on the agenda for the trust’s December 8 meeting."
+            summary = "The trust has scheduled presentations on the second phase of Cranberry Manor and on Cromesett Landing at 28 Nicolas Drive. The agenda allows for a vote after each presentation."
+            paragraphs = [
+                "Noelle Humphries is scheduled to present the second phase of Cranberry Manor. Carol Marine of CHAPA is scheduled to present Cromesett Landing. The agenda does not specify what action the trust might take on either request.",
+                "Members will also discuss town properties that could be developed for affordable housing and receive an update on 6 Chapel Lane.",
+                f"The meeting is scheduled for {meeting_time} on {meeting_date} at {location}.",
+            ]
+            body_html = "".join(f"<p>{html.escape(p)}</p>" for p in paragraphs)
+            body_html += f'<p><a href="{html.escape(source_url)}">Read the town’s agenda</a>.</p>'
+            body_html += "<p><em>Correction, December 4: An earlier version omitted the names of the two project requests.</em></p>"
+            return headline, dek, summary, body_html, re.sub(r"<[^>]+>", " ", body_html), []
+
     source_label = "posted minutes" if story_type == "minutes_recap" else "posted agenda"
     agenda_block = ""
     focus_block = ""
@@ -3391,6 +3415,9 @@ def publish_stories_and_events(connection: Connection) -> PublishedCounts:
                 cursor.execute("SELECT state, revision_hash, approved_hash, reason FROM publication_reviews WHERE story_id = %s FOR UPDATE", (int(existing_story['id']),))
                 review = cursor.fetchone()
         desired_existing_slug = _story_slug(connection, meeting, story_type, headline, int(existing_story["id"])) if existing_story else None
+        # Keep the existing public link to the corrected December 8 housing preview.
+        if existing_story and existing_story.get("slug") == "affordable-housing-trust-to-discuss-discussion-and-and-possible-vote":
+            desired_existing_slug = existing_story["slug"]
         previous_basis = _parse_story_basis(existing_story["source_basis_json"]) if existing_story else {}
         basis_json = _story_basis_json(
             source_item,
