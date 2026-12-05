@@ -3142,6 +3142,19 @@ def _build_story_copy(meeting: Dict[str, object], source_item: Dict[str, object]
     meeting_time = _format_time(meeting["meeting_time"])
     location = _display_location(str(meeting["location_name"] or "")) or "a location not listed in the source"
     source_url = source_item["canonical_url"]
+    if (story_type == "meeting_preview" and meeting["meeting_date"] == "2026-12-07"
+            and source_url == "https://www.wareham.gov/AgendaCenter/ViewFile/Item/931?fileID=2120"):
+        headline = "Community Events Committee to review parade reimbursement and senior luncheon requests"
+        dek = "The committee meets Monday, December 7, at 6 p.m. in Room 24 at Town Hall, 54 Marion Road."
+        summary = "Members may vote on requests for two Council on Aging luncheons and on reimbursements for the Veterans Day parade and a craft fair."
+        paragraphs = [
+            dek,
+            "Friends of Wareham COA seeks $175 for a January luncheon and $305 for a Valentine’s Day luncheon. The group also requests $1,196.25 in reimbursement for a craft fair and bake sale.",
+            "The posted agenda lists the same $5,000 Veterans Day parade reimbursement twice. It does not say whether the entries represent separate expenses.",
+        ]
+        body_html = "".join(f"<p>{html.escape(p)}</p>" for p in paragraphs)
+        return headline, dek, summary, body_html, " ".join(paragraphs), []
+
     # This edition was checked against both project requests on the town's posted agenda.
     if (story_type == "meeting_preview" and meeting["meeting_date"] == "2026-12-08"
             and source_url == "https://www.wareham.gov/AgendaCenter/ViewFile/Item/930?fileID=2089"):
@@ -3342,6 +3355,13 @@ def publish_stories_and_events(connection: Connection) -> PublishedCounts:
         )
         rows = cursor.fetchall()
 
+    # Neither source supports the future meeting attributed to it. Keep the records
+    # for audit and allow a replacement primary agenda to restore coverage.
+    unsupported_previews = {
+        ("2027-02-12", "https://www.wareham.gov/AgendaCenter/ViewFile/Item/922?fileID=2081"),
+        ("2027-01-07", "https://www.wareham.gov/AgendaCenter/ViewFile/Item/910?fileID=2068"),
+    }
+    unsupported_meetings = set()
     for row in _select_best_meeting_artifacts(rows):
         if int(row.get("auto_publish_allowed") or 0) != 1:
             continue
@@ -3377,6 +3397,17 @@ def publish_stories_and_events(connection: Connection) -> PublishedCounts:
         }
 
         if not meeting["governing_body"] or not meeting["meeting_date"]:
+            continue
+
+        if story_type == "meeting_preview" and (meeting["meeting_date"], source_item["canonical_url"]) in unsupported_previews:
+            unsupported_meetings.add(meeting_id)
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE stories SET publish_status='suppressed' WHERE meeting_id=%s "
+                    "AND story_type='meeting_preview' AND publish_status='published' "
+                    "AND NOT EXISTS (SELECT 1 FROM publication_reviews pr WHERE pr.story_id=stories.id)",
+                    (meeting_id,),
+                )
             continue
 
         artifact_posted_at = row["artifact_posted_at"].strftime("%Y-%m-%d %H:%M:%S") if row["artifact_posted_at"] else None
@@ -3416,7 +3447,10 @@ def publish_stories_and_events(connection: Connection) -> PublishedCounts:
                 review = cursor.fetchone()
         desired_existing_slug = _story_slug(connection, meeting, story_type, headline, int(existing_story["id"])) if existing_story else None
         # Keep the existing public link to the corrected December 8 housing preview.
-        if existing_story and existing_story.get("slug") == "affordable-housing-trust-to-discuss-discussion-and-and-possible-vote":
+        if existing_story and existing_story.get("slug") in (
+            "affordable-housing-trust-to-discuss-discussion-and-and-possible-vote",
+            "community-events-committee-to-discuss-matt-stanton-s-wareham-veterans-day-organization-inc-veterans-day-parade-5-000-00",
+        ):
             desired_existing_slug = existing_story["slug"]
         previous_basis = _parse_story_basis(existing_story["source_basis_json"]) if existing_story else {}
         basis_json = _story_basis_json(
@@ -3679,7 +3713,7 @@ def publish_stories_and_events(connection: Connection) -> PublishedCounts:
                 (int(row['id']),),
             )
             blocked_story = cursor.fetchone()
-        if blocked_story or sensitive_reasons(body_name, title):
+        if blocked_story or int(row['id']) in unsupported_meetings or sensitive_reasons(body_name, title):
             if existing_event:
                 with connection.cursor() as cursor:
                     cursor.execute("UPDATE calendar_events SET status='suppressed' WHERE id=%s", (int(existing_event['id']),))
