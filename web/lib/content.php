@@ -1088,7 +1088,14 @@ function newsroom_event_presenter(array $row): array
 {
     if (newsroom_correction_source((string) ($row['agenda_url'] ?? ''), 'meeting_location') === 'agenda:930:2089'
         && stripos((string) ($row['story_summary'] ?? ''), 'possible vote') !== false) {
-        $copy = newsroom_housing_preview_correction('affordable-housing-trust-to-discuss-discussion-and-and-possible-vote');
+        $copy = newsroom_verified_preview_correction('affordable-housing-trust-to-discuss-discussion-and-and-possible-vote');
+        if ($copy !== null) {
+            $row['story_summary'] = $copy['summary'];
+            $row['story_dek'] = $copy['dek'];
+        }
+    }
+    if (newsroom_correction_source((string) ($row['agenda_url'] ?? ''), 'meeting_location') === 'agenda:931:2120') {
+        $copy = newsroom_verified_preview_correction('community-events-committee-to-discuss-matt-stanton-s-wareham-veterans-day-organization-inc-veterans-day-parade-5-000-00');
         if ($copy !== null) {
             $row['story_summary'] = $copy['summary'];
             $row['story_dek'] = $copy['dek'];
@@ -1130,15 +1137,16 @@ function newsroom_event_presenter(array $row): array
  * Serve the verified edition while the host worker regenerates the stored preview.
  * Always defer to revised agendas, reviewed stories, and newer stored copy.
  */
-function newsroom_housing_preview_correction(string $slug): ?array
+function newsroom_verified_preview_correction(string $slug): ?array
 {
-    if ($slug !== 'affordable-housing-trust-to-discuss-discussion-and-and-possible-vote') {
+    $communitySlug = 'community-events-committee-to-discuss-matt-stanton-s-wareham-veterans-day-organization-inc-veterans-day-parade-5-000-00';
+    $isCommunity = $slug === $communitySlug;
+    if (!$isCommunity && $slug !== 'affordable-housing-trust-to-discuss-discussion-and-and-possible-vote') {
         return null;
     }
-    static $checked = false;
-    static $copy = null;
-    if ($checked) {
-        return $copy;
+    static $editions = [];
+    if (array_key_exists($slug, $editions)) {
+        return $editions[$slug];
     }
     $rows = newsroom_db_read(
         'SELECT s.headline, COALESCE(d.document_url, ma.source_url) AS agenda_url
@@ -1147,13 +1155,25 @@ function newsroom_housing_preview_correction(string $slug): ?array
            JOIN meeting_artifacts ma ON ma.meeting_id = m.id AND ma.artifact_type = "agenda"
            LEFT JOIN documents d ON d.id = ma.document_id
           WHERE s.slug = :slug AND s.story_type = "meeting_preview" AND s.publish_status = "published"
-            AND m.meeting_date = "2026-12-08"
+            AND m.meeting_date = :meeting_date
             AND NOT EXISTS (SELECT 1 FROM publication_reviews pr WHERE pr.story_id = s.id)
           ORDER BY ma.is_primary DESC, ma.posted_at DESC, ma.id DESC LIMIT 1',
-        [':slug' => $slug]
+        [':slug' => $slug, ':meeting_date' => $isCommunity ? '2026-12-07' : '2026-12-08']
     );
-    $checked = true;
+    $editions[$slug] = null;
     $record = $rows[0] ?? [];
+    if ($isCommunity) {
+        if (newsroom_correction_source((string) ($record['agenda_url'] ?? ''), 'meeting_location') !== 'agenda:931:2120'
+            || stripos((string) ($record['headline'] ?? ''), 'MATT STANTON') === false) {
+            return null;
+        }
+        return $editions[$slug] = [
+            'headline' => 'Community Events Committee to review parade reimbursement and senior luncheon requests',
+            'dek' => 'The committee meets Monday, December 7, at 6 p.m. in Room 24 at Town Hall, 54 Marion Road.',
+            'summary' => 'Members may vote on requests for two Council on Aging luncheons and on reimbursements for the Veterans Day parade and a craft fair.',
+            'body_html' => '<p>Friends of Wareham COA seeks $175 for a January luncheon and $305 for a Valentine’s Day luncheon. The group also requests $1,196.25 in reimbursement for a craft fair and bake sale.</p><p>The posted agenda lists the same $5,000 Veterans Day parade reimbursement twice. It does not say whether the entries represent separate expenses.</p>',
+        ];
+    }
     if (newsroom_correction_source((string) ($record['agenda_url'] ?? ''), 'meeting_location') !== 'agenda:930:2089'
         || stripos((string) ($record['headline'] ?? ''), 'possible vote') === false) {
         return null;
@@ -1171,12 +1191,12 @@ function newsroom_housing_preview_correction(string $slug): ?array
             'created_at' => '2026-12-04',
         ]),
     ];
-    return $copy;
+    return $editions[$slug] = $copy;
 }
 
 function newsroom_recent_story_presenter(array $row): array
 {
-    $row = array_replace($row, newsroom_housing_preview_correction((string) ($row['slug'] ?? '')) ?? []);
+    $row = array_replace($row, newsroom_verified_preview_correction((string) ($row['slug'] ?? '')) ?? []);
     $row['headline'] = newsroom_public_headline((string) ($row['headline'] ?? ''));
     $row['dek'] = newsroom_public_summary((string) ($row['dek'] ?? ''));
     $row['summary'] = newsroom_public_summary((string) ($row['summary'] ?? ''));
@@ -1790,7 +1810,7 @@ function newsroom_story_by_slug(string $slug): ?array
         return null;
     }
 
-    $story = array_replace($story, newsroom_housing_preview_correction($slug) ?? []);
+    $story = array_replace($story, newsroom_verified_preview_correction($slug) ?? []);
     $story['headline'] = newsroom_public_headline((string) ($story['headline'] ?? ''));
     $story['dek'] = newsroom_public_summary((string) ($story['dek'] ?? ''));
     $story['summary'] = newsroom_public_summary((string) ($story['summary'] ?? ''));
@@ -3466,7 +3486,7 @@ function newsroom_archive_results(array $filters = [], int $limit = 100): array
 
     $rows = $statement->fetchAll();
     foreach ($rows as &$row) {
-        $copy = $row['entity_type'] === 'story' ? newsroom_housing_preview_correction((string) $row['slug']) : null;
+        $copy = $row['entity_type'] === 'story' ? newsroom_verified_preview_correction((string) $row['slug']) : null;
         if ($copy !== null) {
             $row['title'] = $copy['headline'];
             $row['summary_text'] = $copy['summary'];
