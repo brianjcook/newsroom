@@ -80,7 +80,15 @@ function newsroom_publication_visibility_sql(string $alias = 's'): string
         error_log('Newsroom publication policy unavailable.');
         return '0 = 1';
     }
-    return 'NOT EXISTS (SELECT 1 FROM publication_reviews pvr WHERE pvr.story_id = ' . $alias . '.id
+    // Two automated previews cited a decision deadline and an unavailable agenda.
+    // A verified replacement source or a publisher-approved revision remains eligible.
+    $unsupported = '((' . $alias . '.slug = "planning-board-to-hear-approval-of-2027-planning-board-public-hearing-schedule"
+        AND ' . $alias . '.source_basis_json LIKE "%/Item/922?fileID=2081%")
+        OR (' . $alias . '.slug = "select-board-to-hear-of-the-fy28-budget"
+        AND ' . $alias . '.source_basis_json LIKE "%/Item/910?fileID=2068%"))';
+    return '(NOT COALESCE(' . $unsupported . ', 0) OR EXISTS (SELECT 1 FROM publication_reviews pvok
+        WHERE pvok.story_id = ' . $alias . '.id AND pvok.state = "approved"))
+        AND NOT EXISTS (SELECT 1 FROM publication_reviews pvr WHERE pvr.story_id = ' . $alias . '.id
         AND (pvr.state <> "approved" OR pvr.approved_hash IS NULL OR ' . $hash . ' IS NULL OR pvr.approved_hash <> ' . $hash . '))';
 }
 
