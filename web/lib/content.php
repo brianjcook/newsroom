@@ -1678,7 +1678,8 @@ function newsroom_latest_stories(int $limit = 8): array
          LEFT JOIN meetings m ON m.id = s.meeting_id
          LEFT JOIN governing_bodies gb ON gb.id = s.governing_body_id
          WHERE s.publish_status = :status AND ' . newsroom_publication_visibility_sql('s') . '
-           AND s.story_type NOT IN ("editorial", "column", "letter")';
+           AND s.story_type NOT IN ("editorial", "column", "letter")
+           AND (s.story_type <> "meeting_preview" OR m.meeting_date >= CURDATE())';
 
     $orderedTail = '
          ORDER BY
@@ -1700,23 +1701,9 @@ function newsroom_latest_stories(int $limit = 8): array
          LIMIT :limit';
 
     $parameters = [':status' => 'published', ':limit' => $limit * 3];
-    $rows = newsroom_db_read(
-        $baseSelect . '
-           AND NOT (
-                s.story_type = "meeting_preview"
-                AND m.meeting_date IS NOT NULL
-                AND m.meeting_date < DATE_SUB(CURDATE(), INTERVAL 2 DAY)
-            )' . $orderedTail,
-        $parameters
-    );
+    $rows = newsroom_db_read($baseSelect . $orderedTail, $parameters);
     $rows = array_slice(array_values(array_filter($rows, 'newsroom_story_is_homepage_eligible')), 0, $limit);
-    if ($rows) {
-        return array_map('newsroom_recent_story_presenter', $rows);
-    }
-
-    $fallbackRows = newsroom_db_read($baseSelect . $orderedTail, $parameters);
-    $fallbackRows = array_slice(array_values(array_filter($fallbackRows, 'newsroom_story_is_homepage_eligible')), 0, $limit);
-    return array_map('newsroom_recent_story_presenter', $fallbackRows);
+    return array_map('newsroom_recent_story_presenter', $rows);
 }
 
 function newsroom_story_by_slug(string $slug): ?array
@@ -3299,6 +3286,7 @@ function newsroom_homepage_priority_stories(int $limit = 4): array
          LEFT JOIN meetings m ON m.id = s.meeting_id
          LEFT JOIN governing_bodies gb ON gb.id = s.governing_body_id
          WHERE s.publish_status = "published" AND ' . newsroom_publication_visibility_sql('s') . '
+           AND (s.story_type <> "meeting_preview" OR m.meeting_date >= CURDATE())
            AND (
                 s.watch_live = 1
                 OR s.follow_up_needed = 1
