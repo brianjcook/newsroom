@@ -1275,6 +1275,43 @@ function newsroom_upper_cape_venue_correction(array $row): ?array
     ];
 }
 
+/** Verified against Wareham's calendar on December 6. Defer to changed source copy or dates. */
+function newsroom_verified_event_copy(array $row, string $description): ?array
+{
+    $editions = [
+        '1992' => [
+            'start' => '2026-12-07 19:00:00',
+            'digest' => '92fc98c3344715cd714bb4a08e62877e6ea4fd4847f243c271a2e1edc4a289eb',
+            'summary' => 'Irish harpist Áine Minogue brings winter solstice music and stories to Wareham Free Library on Monday, December 7, from 7 to 8 p.m.',
+            'details' => 'The concert is free and open to adults ages 19 and up. No registration is required. The library closes at 5 p.m. and reopens for the concert at 6:30 p.m. in the Community Room, 59 Marion Road.',
+        ],
+        '2004' => [
+            'start' => '2026-12-12 12:00:00',
+            'digest' => 'bac38c7f92e227dd4d5dd396ec1f365faf9ab49d65bfff8622515671619443ca',
+            'summary' => 'Christmas in the Village runs from noon to 4 p.m. Saturday, December 12, in Onset. The Glen Cove Hotel and Onset Bay Center will host vendor markets.',
+            'details' => 'The Onset Bay Association lists a visit from Santa, face painting and balloon art. A free trolley will run during the event. Free parking is available at the Town Pier, 186 Onset Avenue, the Temple Lot on Union Avenue and the Hynes Lot, 248 Onset Avenue.',
+        ],
+        '2062' => [
+            'start' => '2026-12-14 18:30:00',
+            'digest' => '26209133c0ed5bd64f28552ab3ced84d4a1b56a9f5bd6210223c46e1a4872e1b',
+            'summary' => 'WatermelonAlligator Theatre Company performs A Christmas Carol as a radio play with music and live sound effects at Wareham Free Library on Monday, December 14, at 6:30 p.m.',
+            'details' => 'Admission is free and no registration is required. The library closes at 5 p.m. and opens its doors for the performance at 6 p.m., at 59 Marion Road. The town calendar lists an 8 p.m. finish.',
+        ],
+    ];
+    $url = parse_url((string) ($row['source_url'] ?? ''));
+    if (!in_array(strtolower((string) ($url['host'] ?? '')), ['wareham.gov', 'www.wareham.gov'], true)
+        || strtolower((string) ($url['path'] ?? '')) !== '/calendar.aspx') {
+        return null;
+    }
+    parse_str($url['query'] ?? '', $params);
+    $id = $params['EID'] ?? null;
+    $edition = is_string($id) ? ($editions[$id] ?? null) : null;
+    if (!$edition || ($row['starts_at'] ?? '') !== $edition['start'] || hash('sha256', $description) !== $edition['digest']) {
+        return null;
+    }
+    return $edition;
+}
+
 function newsroom_community_event_presenter(array $row): array
 {
     $sourceType = trim((string) ($row['source_type'] ?? 'community_event'));
@@ -1299,6 +1336,7 @@ function newsroom_community_event_presenter(array $row): array
         $correctionNote = $schoolCouncil['note'];
     }
 
+    $edition = newsroom_verified_event_copy($row, $description);
     return [
         'id' => (int) $row['id'],
         'title' => $schoolCouncil['title'] ?? newsroom_public_headline((string) $row['title']),
@@ -1313,7 +1351,8 @@ function newsroom_community_event_presenter(array $row): array
         'source_type' => $sourceType,
         'body_name' => newsroom_public_body_name($bodyName),
         'body_signal' => $signal,
-        'description' => $description,
+        'description' => $edition['summary'] ?? $description,
+        'verified_details' => $edition['details'] ?? null,
         'remote_join_url' => $remoteJoinUrl,
         'remote_join_label' => $schoolCouncil === null ? 'Join on Zoom' : 'Join on Google Meet',
         'correction' => $correctionNote,
@@ -1349,6 +1388,9 @@ function newsroom_community_event_story_meta(array $event): array
 
 function newsroom_community_event_summary(array $event): string
 {
+    if (!empty($event['verified_details'])) {
+        return $event['description'];
+    }
     $description = trim((string) ($event['description'] ?? ''));
     if ($description !== '') {
         $description = newsroom_truncate_text($description, 220);
@@ -3500,6 +3542,8 @@ function newsroom_archive_results(array $filters = [], int $limit = 100): array
                 'address_text' => $row['address_text'], 'description' => $row['summary_text'],
             ];
             [$row['summary_text']] = newsroom_corrected_event_description($source, $row['summary_text']);
+            $edition = newsroom_verified_event_copy($source, $row['summary_text']);
+            $row['summary_text'] = $edition['summary'] ?? $row['summary_text'];
             $upperCape = newsroom_upper_cape_venue_correction($source);
             if ($upperCape !== null) {
                 $row['summary_text'] = str_ireplace($upperCape['old'], $upperCape['location'], $row['summary_text']);

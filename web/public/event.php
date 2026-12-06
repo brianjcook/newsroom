@@ -125,22 +125,26 @@ http_response_code($event ? 200 : 404);
                     <?php endif; ?>
                 </div>
 
-                <p><?= htmlspecialchars($briefIntro) ?></p>
+                <?php if (!empty($event['verified_details'])): ?>
+                    <p><?= htmlspecialchars($event['verified_details']) ?></p>
+                <?php else: ?>
+                    <p><?= htmlspecialchars($briefIntro) ?></p>
+                <?php endif; ?>
                 <?php if (!empty($event['correction'])): ?>
                     <p class="story-update"><strong>Correction, <?= htmlspecialchars($event['correction']['date']) ?>:</strong>
                         <?= htmlspecialchars($event['correction']['note']) ?>
                         <a href="<?= htmlspecialchars($event['correction']['evidence_url']) ?>">Official agenda</a>
                     </p>
                 <?php endif; ?>
-                <?php if ($focus !== ''): ?>
+                <?php if (empty($event['verified_details']) && $focus !== ''): ?>
                     <h3>What to Know</h3>
                     <p><?= htmlspecialchars($focus) ?></p>
                 <?php endif; ?>
-                <?php if ($editorialNote !== ''): ?>
+                <?php if (empty($event['verified_details']) && $editorialNote !== ''): ?>
                     <h3>Why It Stands Out</h3>
                     <p><?= htmlspecialchars($editorialNote) ?></p>
                 <?php endif; ?>
-                <?php if (!empty($event['description'])): ?>
+                <?php if (empty($event['verified_details']) && !empty($event['description'])): ?>
                     <h3>Event Details</h3>
                     <p><?= htmlspecialchars((string) $event['description']) ?></p>
                 <?php endif; ?>
