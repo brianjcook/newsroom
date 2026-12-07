@@ -1275,10 +1275,30 @@ function newsroom_upper_cape_venue_correction(array $row): ?array
     ];
 }
 
-/** Verified against Wareham's calendar on December 6. Defer to changed source copy or dates. */
+/** Verified against Wareham's calendar listings and linked agendas. Defer to changed source copy or dates. */
 function newsroom_verified_event_copy(array $row, string $description): ?array
 {
     $editions = [
+        // Town agenda documents 9430, 9436 and 9452, checked December 7.
+        '2075' => [
+            'start' => '2026-12-07 17:30:00',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'summary' => 'The Board of Water Commissioners will discuss tank inspections and a preconstruction meeting for a hazard mitigation grant on Monday, December 7.',
+            'details' => 'The board meets at 5:30 p.m. at 2550 Cranberry Highway. The agenda also lists Water Management Act tracking, monthly finances and public comments.',
+        ],
+        '2079' => [
+            'start' => '2026-12-08 19:00:00',
+            'digest' => '64ac9149436c059ae7a3c3bfbd8e07eee445c744bcbb4c119da89d3bf30a98e5',
+            'summary' => 'The School Council will review student course requests and the timeline for new high school electives on Tuesday, December 8, at 7 p.m. via Google Meet.',
+            'details' => 'The agenda also lists updates on the fiscal 2028 budget, the school improvement plan, clubs and athletics.',
+            'meet_url' => 'https://meet.google.com/vvr-ixaw-bvs',
+        ],
+        '2083' => [
+            'start' => '2026-12-07 18:00:00',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'summary' => 'The Community Events Committee meets at 6 p.m. Monday, December 7, in Room 24 at Town Hall to consider funding for senior luncheons and event reimbursements.',
+            'details' => 'Friends of Wareham COA seeks $175 for a January luncheon, $305 for a Valentine’s Day luncheon and $1,196.25 for a craft fair and bake sale. The agenda lists the same $5,000 Veterans Day parade reimbursement twice.',
+        ],
         '1992' => [
             'start' => '2026-12-07 19:00:00',
             'digest' => '92fc98c3344715cd714bb4a08e62877e6ea4fd4847f243c271a2e1edc4a289eb',
@@ -1337,6 +1357,10 @@ function newsroom_community_event_presenter(array $row): array
     }
 
     $edition = newsroom_verified_event_copy($row, $description);
+    $meetUrl = $edition['meet_url'] ?? ($schoolCouncil['join_url'] ?? null);
+    if ($meetUrl !== null) {
+        $locationName = 'Virtual via Google Meet';
+    }
     return [
         'id' => (int) $row['id'],
         'title' => $schoolCouncil['title'] ?? newsroom_public_headline((string) $row['title']),
@@ -1345,7 +1369,7 @@ function newsroom_community_event_presenter(array $row): array
         'starts_at' => (string) $row['starts_at'],
         'ends_at' => (string) ($row['ends_at'] ?? ''),
         'location_name' => $locationName,
-        'location_map_url' => $schoolCouncil === null ? newsroom_google_maps_url($locationName) : null,
+        'location_map_url' => $meetUrl === null ? newsroom_google_maps_url($locationName) : null,
         'source_url' => (string) $row['source_url'],
         'source_category' => (string) ($row['source_category'] ?? ''),
         'source_type' => $sourceType,
@@ -1353,8 +1377,8 @@ function newsroom_community_event_presenter(array $row): array
         'body_signal' => $signal,
         'description' => $edition['summary'] ?? $description,
         'verified_details' => $edition['details'] ?? null,
-        'remote_join_url' => $remoteJoinUrl,
-        'remote_join_label' => $schoolCouncil === null ? 'Join on Zoom' : 'Join on Google Meet',
+        'remote_join_url' => $meetUrl ?? $remoteJoinUrl,
+        'remote_join_label' => $meetUrl === null ? 'Join on Zoom' : 'Join on Google Meet',
         'correction' => $correctionNote,
         'editorial_score' => (int) ($row['editorial_score'] ?? 0),
         'effective_score' => isset($row['effective_score']) ? (int) $row['effective_score'] : (int) ($row['score_override'] ?? $row['editorial_score'] ?? 0),
