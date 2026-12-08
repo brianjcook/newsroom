@@ -1094,6 +1094,13 @@ function newsroom_event_presenter(array $row): array
             $row['story_dek'] = $copy['dek'];
         }
     }
+    if (newsroom_correction_source((string) ($row['agenda_url'] ?? ''), 'meeting_location') === 'agenda:933:2122') {
+        $copy = newsroom_verified_preview_correction('zoning-board-of-appeals-to-hear-5-tow-road-special-permit');
+        if ($copy !== null) {
+            $row['story_summary'] = $copy['summary'];
+            $row['story_dek'] = $copy['dek'];
+        }
+    }
     if (newsroom_correction_source((string) ($row['agenda_url'] ?? ''), 'meeting_location') === 'agenda:931:2120') {
         $copy = newsroom_verified_preview_correction('community-events-committee-to-discuss-matt-stanton-s-wareham-veterans-day-organization-inc-veterans-day-parade-5-000-00');
         if ($copy !== null) {
@@ -1141,7 +1148,8 @@ function newsroom_verified_preview_correction(string $slug): ?array
 {
     $communitySlug = 'community-events-committee-to-discuss-matt-stanton-s-wareham-veterans-day-organization-inc-veterans-day-parade-5-000-00';
     $isCommunity = $slug === $communitySlug;
-    if (!$isCommunity && $slug !== 'affordable-housing-trust-to-discuss-discussion-and-and-possible-vote') {
+    $isZoning = $slug === 'zoning-board-of-appeals-to-hear-5-tow-road-special-permit';
+    if (!$isCommunity && !$isZoning && $slug !== 'affordable-housing-trust-to-discuss-discussion-and-and-possible-vote') {
         return null;
     }
     static $editions = [];
@@ -1158,10 +1166,26 @@ function newsroom_verified_preview_correction(string $slug): ?array
             AND m.meeting_date = :meeting_date
             AND NOT EXISTS (SELECT 1 FROM publication_reviews pr WHERE pr.story_id = s.id)
           ORDER BY ma.is_primary DESC, ma.posted_at DESC, ma.id DESC LIMIT 1',
-        [':slug' => $slug, ':meeting_date' => $isCommunity ? '2026-12-07' : '2026-12-08']
+        [':slug' => $slug, ':meeting_date' => $isCommunity ? '2026-12-07' : ($isZoning ? '2026-12-09' : '2026-12-08')]
     );
     $editions[$slug] = null;
     $record = $rows[0] ?? [];
+    if ($isZoning) {
+        if (newsroom_correction_source((string) ($record['agenda_url'] ?? ''), 'meeting_location') !== 'agenda:933:2122'
+            || $record['headline'] !== 'Zoning Board of Appeals to Hear 5 Tow Road Special Permit') {
+            return null;
+        }
+        return $editions[$slug] = [
+            'headline' => 'Zoning board to hear three requests on December 9',
+            'dek' => 'The Zoning Board of Appeals will hear a variance request for 12 Old Onset Road and special permit requests for 5 Tow Road and 32 North Carver Road.',
+            'summary' => 'The Zoning Board of Appeals will hear a variance request for 12 Old Onset Road and special permit requests for 5 Tow Road and 32 North Carver Road.',
+            'body_html' => '<p>The hearings begin at 6:30 p.m. Wednesday, December 9, in Room 520 of the Multi-Service Center, 48 Marion Road. The town also offers a Zoom connection.</p><p>The 12 Old Onset Road hearing is case 26-61. The 5 Tow Road and 32 North Carver Road hearings are cases 26-62 and 26-63. Members will also consider the 2027 public hearing schedule.</p>',
+            'correction' => newsroom_correction_note([
+                'note' => 'An earlier version mixed entries from the board’s future hearing schedule into the December 9 agenda.',
+                'evidence_url' => $record['agenda_url'], 'created_at' => '2026-12-08',
+            ]),
+        ];
+    }
     if ($isCommunity) {
         if (newsroom_correction_source((string) ($record['agenda_url'] ?? ''), 'meeting_location') !== 'agenda:931:2120'
             || stripos((string) ($record['headline'] ?? ''), 'MATT STANTON') === false) {
@@ -1280,6 +1304,13 @@ function newsroom_verified_event_copy(array $row, string $description): ?array
 {
     $editions = [
         // Town agenda documents 9430, 9436 and 9452, checked December 7.
+        '2085' => [
+            'start' => '2026-12-09 18:30:00',
+            'digest' => '18731fe0f40c06062b9f017bc5fbdbdd99093ee70ac2ba78db7a0c098996e9aa',
+            'summary' => 'The Zoning Board of Appeals will hear a variance request for 12 Old Onset Road and special permit requests for 5 Tow Road and 32 North Carver Road.',
+            'details' => 'The hearings begin at 6:30 p.m. Wednesday, December 9, in Room 520 of the Multi-Service Center, 48 Marion Road. The town also offers a Zoom connection.',
+            'zoom_url' => 'https://us02web.zoom.us/j/86703244033?pwd=emZTQnlRZERybWpLY085LzJpWjRMQT09',
+        ],
         '2075' => [
             'start' => '2026-12-07 17:30:00',
             'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
@@ -1325,6 +1356,16 @@ function newsroom_verified_event_copy(array $row, string $description): ?array
     }
     parse_str($url['query'] ?? '', $params);
     $id = $params['EID'] ?? null;
+    if (is_string($id) && preg_match('/^cancelled\\b|^canceled\\b/i', trim((string) ($row['title'] ?? '')))) {
+        $start = strtotime((string) ($row['starts_at'] ?? ''));
+        if ($start !== false) {
+            return [
+                'cancelled' => true,
+                'summary' => 'The town has cancelled this event, originally scheduled for ' . date('l, F j \\a\\t g:i a', $start) . '.',
+                'details' => $description !== '' ? $description : 'The town calendar carries the cancellation notice.',
+            ];
+        }
+    }
     $edition = is_string($id) ? ($editions[$id] ?? null) : null;
     if (!$edition || ($row['starts_at'] ?? '') !== $edition['start'] || hash('sha256', $description) !== $edition['digest']) {
         return null;
@@ -1358,6 +1399,11 @@ function newsroom_community_event_presenter(array $row): array
 
     $edition = newsroom_verified_event_copy($row, $description);
     $meetUrl = $edition['meet_url'] ?? ($schoolCouncil['join_url'] ?? null);
+    if (!empty($edition['cancelled'])) {
+        $locationName = '';
+        $remoteJoinUrl = null;
+        $meetUrl = null;
+    }
     if ($meetUrl !== null) {
         $locationName = 'Virtual via Google Meet';
     }
@@ -1377,7 +1423,8 @@ function newsroom_community_event_presenter(array $row): array
         'body_signal' => $signal,
         'description' => $edition['summary'] ?? $description,
         'verified_details' => $edition['details'] ?? null,
-        'remote_join_url' => $meetUrl ?? $remoteJoinUrl,
+        'remote_join_url' => $meetUrl ?? $edition['zoom_url'] ?? $remoteJoinUrl,
+        'cancelled' => !empty($edition['cancelled']),
         'remote_join_label' => $meetUrl === null ? 'Join on Zoom' : 'Join on Google Meet',
         'correction' => $correctionNote,
         'editorial_score' => (int) ($row['editorial_score'] ?? 0),
@@ -1693,6 +1740,13 @@ function newsroom_story_is_homepage_eligible(array $row): bool
     return true;
 }
 
+/** The database stores meeting schedules in Wareham wall time and worker timestamps in UTC. */
+function newsroom_local_now_sql(): string
+{
+    $now = new DateTimeImmutable('now', new DateTimeZone('America/New_York'));
+    return "'" . $now->format('Y-m-d H:i:s') . "'";
+}
+
 function newsroom_latest_stories(int $limit = 8): array
 {
     if (!newsroom_db_available()) {
@@ -1765,7 +1819,7 @@ function newsroom_latest_stories(int $limit = 8): array
          LEFT JOIN governing_bodies gb ON gb.id = s.governing_body_id
          WHERE s.publish_status = :status AND ' . newsroom_publication_visibility_sql('s') . '
            AND s.story_type NOT IN ("editorial", "column", "letter")
-           AND (s.story_type <> "meeting_preview" OR m.meeting_date >= CURDATE())';
+           AND (s.story_type <> "meeting_preview" OR m.meeting_date >= DATE(' . newsroom_local_now_sql() . '))';
 
     $orderedTail = '
          ORDER BY
@@ -1774,11 +1828,11 @@ function newsroom_latest_stories(int $limit = 8): array
                 ELSE 1
             END ASC,
             CASE
-                WHEN s.story_type = "meeting_preview" AND m.meeting_date IS NOT NULL AND TIMESTAMP(m.meeting_date, COALESCE(m.meeting_time, "00:00:00")) >= NOW() THEN 0
+                WHEN s.story_type = "meeting_preview" AND m.meeting_date IS NOT NULL AND TIMESTAMP(m.meeting_date, COALESCE(m.meeting_time, "00:00:00")) >= ' . newsroom_local_now_sql() . ' THEN 0
                 ELSE 1
             END ASC,
             CASE
-                WHEN s.story_type = "meeting_preview" AND m.meeting_date IS NOT NULL AND TIMESTAMP(m.meeting_date, COALESCE(m.meeting_time, "00:00:00")) >= NOW()
+                WHEN s.story_type = "meeting_preview" AND m.meeting_date IS NOT NULL AND TIMESTAMP(m.meeting_date, COALESCE(m.meeting_time, "00:00:00")) >= ' . newsroom_local_now_sql() . '
                 THEN TIMESTAMP(m.meeting_date, COALESCE(m.meeting_time, "00:00:00"))
                 ELSE NULL
             END ASC,
@@ -2293,7 +2347,7 @@ function newsroom_upcoming_events(int $limit = 10): array
                 LIMIT 1
             ) AS agenda_source_meta_json
          FROM calendar_events ce
-         WHERE ce.starts_at >= NOW() AND ce.status = :status
+         WHERE ce.starts_at >= ' . newsroom_local_now_sql() . ' AND ce.status = :status
            AND ' . newsroom_publication_meeting_visibility_sql('ce.meeting_id') . '
          ORDER BY ce.starts_at ASC
          LIMIT :limit',
@@ -2316,7 +2370,7 @@ function newsroom_storyworthy_community_events(int $limit = 6): array
             COALESCE(NULLIF(ce.coverage_override, ""), ce.suggested_coverage_mode) AS effective_coverage_mode
          FROM community_events ce
          WHERE ce.is_hidden = 0
-           AND ce.starts_at >= NOW()
+           AND ce.starts_at >= ' . newsroom_local_now_sql() . '
            AND COALESCE(NULLIF(ce.coverage_override, ""), ce.suggested_coverage_mode) IN ("brief", "full_story")
          ORDER BY COALESCE(ce.score_override, ce.editorial_score) DESC, ce.starts_at ASC
          LIMIT :limit',
@@ -2339,7 +2393,7 @@ function newsroom_upcoming_community_events(int $limit = 20): array
             COALESCE(NULLIF(ce.coverage_override, ""), ce.suggested_coverage_mode) AS effective_coverage_mode
          FROM community_events ce
          WHERE ce.is_hidden = 0
-           AND ce.starts_at >= NOW()
+           AND ce.starts_at >= ' . newsroom_local_now_sql() . '
          ORDER BY ce.starts_at ASC, COALESCE(ce.score_override, ce.editorial_score) DESC
          LIMIT :limit',
         [':limit' => $limit]
@@ -3372,7 +3426,7 @@ function newsroom_homepage_priority_stories(int $limit = 4): array
          LEFT JOIN meetings m ON m.id = s.meeting_id
          LEFT JOIN governing_bodies gb ON gb.id = s.governing_body_id
          WHERE s.publish_status = "published" AND ' . newsroom_publication_visibility_sql('s') . '
-           AND (s.story_type <> "meeting_preview" OR m.meeting_date >= CURDATE())
+           AND (s.story_type <> "meeting_preview" OR m.meeting_date >= DATE(' . newsroom_local_now_sql() . '))
            AND (
                 s.watch_live = 1
                 OR s.follow_up_needed = 1
@@ -5016,7 +5070,7 @@ function newsroom_governing_bodies_index(int $limit = 120): array
         'SELECT
             gb.*,
             (SELECT COUNT(*) FROM stories s WHERE s.governing_body_id = gb.id AND s.publish_status = "published" AND ' . newsroom_publication_visibility_sql('s') . ') AS story_count,
-            (SELECT COUNT(*) FROM calendar_events ce WHERE ce.governing_body_id = gb.id AND ce.starts_at >= NOW() AND ce.status = "scheduled" AND ' . newsroom_publication_meeting_visibility_sql('ce.meeting_id') . ') AS upcoming_count
+            (SELECT COUNT(*) FROM calendar_events ce WHERE ce.governing_body_id = gb.id AND ce.starts_at >= ' . newsroom_local_now_sql() . ' AND ce.status = "scheduled" AND ' . newsroom_publication_meeting_visibility_sql('ce.meeting_id') . ') AS upcoming_count
          FROM governing_bodies gb
          WHERE gb.is_active = 1
          ORDER BY story_count DESC, gb.normalized_name ASC
@@ -5077,7 +5131,7 @@ function newsroom_governing_body_bundle(string $slug): ?array
              WHERE ma.meeting_id = ce.meeting_id AND ma.artifact_type = "agenda"
              ORDER BY ma.is_primary DESC, ma.posted_at DESC, ma.id DESC LIMIT 1) AS agenda_url
          FROM calendar_events ce
-         WHERE ce.governing_body_id = :id AND ce.starts_at >= NOW() AND ce.status = "scheduled"
+         WHERE ce.governing_body_id = :id AND ce.starts_at >= ' . newsroom_local_now_sql() . ' AND ce.status = "scheduled"
            AND ' . newsroom_publication_meeting_visibility_sql('ce.meeting_id') . '
          ORDER BY starts_at ASC
          LIMIT 8'

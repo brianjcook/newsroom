@@ -87,7 +87,7 @@ http_response_code($event ? 200 : 404);
                 <?php endif; ?>
                 <div class="story-information">
                     <div class="story-information__row">
-                        <span class="story-information__label">Date &amp; Time</span>
+                        <span class="story-information__label"><?= !empty($event['cancelled']) ? 'Originally scheduled' : 'Date &amp; Time' ?></span>
                         <span class="story-information__value"><?= htmlspecialchars(date('F j, Y g:i A', strtotime((string) $event['starts_at']))) ?></span>
                     </div>
                     <?php if (!empty($event['location_name'])): ?>
