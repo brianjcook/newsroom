@@ -13,7 +13,7 @@ function newsroom_event_presenter(array $row): array { return $row; }
 function newsroom_maybe_trigger_worker_refresh(): void { $GLOBALS['refreshes']++; }
 
 $source = file_get_contents(__DIR__ . '/../web/lib/content.php');
-foreach (['newsroom_schedule_worker_refresh', 'newsroom_latest_stories', 'newsroom_upcoming_events'] as $name) {
+foreach (['newsroom_local_now_sql', 'newsroom_schedule_worker_refresh', 'newsroom_latest_stories', 'newsroom_upcoming_events'] as $name) {
     $start = strpos($source, 'function ' . $name . '(');
     if ($start === false) { throw new RuntimeException('Missing production function: ' . $name); }
     $end = strpos($source, "\nfunction ", $start + 1);
