@@ -23,6 +23,23 @@ $opinionItems = newsroom_opinion_items(3);
 $sponsorStrip = newsroom_active_ads('homepage-sponsor-strip', 1)[0] ?? null;
 $railAd = newsroom_active_ads('homepage-rail', 1)[0] ?? null;
 $workerStatus = newsroom_latest_run_status();
+$refreshTime = null;
+$refreshLabel = 'Source check started';
+if ($workerStatus) {
+    $finished = !empty($workerStatus['finished_at']);
+    $timestamp = $finished ? $workerStatus['finished_at'] : ($workerStatus['started_at'] ?? '');
+    $utcTime = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $timestamp, new DateTimeZone('UTC'));
+    if ($utcTime !== false) {
+        $refreshTime = $utcTime->setTimezone(new DateTimeZone('America/New_York'))->format('F j, Y g:i A T');
+    }
+    if ($finished) {
+        $refreshLabel = match ($workerStatus['run_status']) {
+            'completed' => 'Latest source check completed',
+            'failed' => 'Latest source check failed',
+            default => 'Latest source check ended',
+        };
+    }
+}
 $lead = $stories[0] ?? null;
 $secondaryStories = array_slice($stories, 1);
 $spotlightEvent = $communityEvents[0] ?? null;
@@ -298,9 +315,9 @@ function newsroom_pill_style(array $signal): string
         <?php endforeach; ?>
     </section>
 
-    <?php if ($workerStatus): ?>
+    <?php if ($refreshTime !== null): ?>
         <footer class="site-footer">
-            <span>Latest source refresh <?= htmlspecialchars(newsroom_editorial_datetime((string) ($workerStatus['finished_at'] ?? $workerStatus['started_at'] ?? ''))) ?></span>
+            <span><?= htmlspecialchars($refreshLabel . ' ' . $refreshTime) ?></span>
         </footer>
     <?php endif; ?>
 </div>
