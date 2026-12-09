@@ -1303,6 +1303,15 @@ function newsroom_upper_cape_venue_correction(array $row): ?array
 function newsroom_verified_event_copy(array $row, string $description): ?array
 {
     $editions = [
+        // December 10 Redevelopment Authority agenda, town Agenda Center item 929 (file 2088).
+        '2078' => [
+            'start' => '2026-12-10 09:00:00',
+            'source_title' => 'Wareham Redevelopment Authority Meeting Agenda 12-10-2026',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'Redevelopment Authority to consider storefront grants and festival funding',
+            'summary' => 'The Wareham Redevelopment Authority will consider storefront renovation grant applications and festival funding at 9 a.m. Thursday, December 10, in Room 27 at Town Hall, 54 Marion Road.',
+            'details' => 'Members are also scheduled to vote on $2,900 in unpaid invoices, discuss priorities for 2027 and hear an update on grant applications for next year’s RideCircuit program.',
+        ],
         // Town agenda documents 9430, 9436 and 9452, checked December 7.
         '2085' => [
             'start' => '2026-12-09 18:30:00',
@@ -1367,7 +1376,9 @@ function newsroom_verified_event_copy(array $row, string $description): ?array
         }
     }
     $edition = is_string($id) ? ($editions[$id] ?? null) : null;
-    if (!$edition || ($row['starts_at'] ?? '') !== $edition['start'] || hash('sha256', $description) !== $edition['digest']) {
+    if (!$edition || ($row['starts_at'] ?? '') !== $edition['start']
+        || (isset($edition['source_title']) && ($row['title'] ?? '') !== $edition['source_title'])
+        || hash('sha256', $description) !== $edition['digest']) {
         return null;
     }
     return $edition;
@@ -1409,7 +1420,7 @@ function newsroom_community_event_presenter(array $row): array
     }
     return [
         'id' => (int) $row['id'],
-        'title' => $schoolCouncil['title'] ?? newsroom_public_headline((string) $row['title']),
+        'title' => $schoolCouncil['title'] ?? $edition['title'] ?? newsroom_public_headline((string) $row['title']),
         'slug' => (string) ($row['slug'] ?? ''),
         'local_url' => newsroom_community_event_url($row),
         'starts_at' => (string) $row['starts_at'],
@@ -3621,6 +3632,7 @@ function newsroom_archive_results(array $filters = [], int $limit = 100): array
             ];
             [$row['summary_text']] = newsroom_corrected_event_description($source, $row['summary_text']);
             $edition = newsroom_verified_event_copy($source, $row['summary_text']);
+            $row['title'] = $edition['title'] ?? $row['title'];
             $row['summary_text'] = $edition['summary'] ?? $row['summary_text'];
             $upperCape = newsroom_upper_cape_venue_correction($source);
             if ($upperCape !== null) {
