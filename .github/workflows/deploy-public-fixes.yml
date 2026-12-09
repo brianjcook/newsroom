@@ -111,6 +111,8 @@ jobs:
           put -O web/public web/public/editorial-opinion-edit.php
           put -O . web/public/.htaccess
           put -O web/public web/public/.htaccess
+          put -O . web/public/index.php
+          put -O web/public web/public/index.php
           put -O . web/public/story.php
           put -O web/public web/public/story.php
           put -O . web/public/status.php
@@ -146,7 +148,7 @@ jobs:
           cmp web/public/editorial-corrections.php /tmp/newsroom-deployed-correction-desk.php
           cmp web/lib/content.php /tmp/newsroom-deployed-content.php
           echo "Production PHP files match the repair exactly."
-          grep -n 'newsroom_latest_stories' /tmp/newsroom-deployed-index.php
+          cmp web/public/index.php /tmp/newsroom-deployed-index.php
 
       - name: Verify live homepage
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
