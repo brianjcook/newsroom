@@ -1108,6 +1108,18 @@ function newsroom_event_presenter(array $row): array
             $row['story_dek'] = $copy['dek'];
         }
     }
+    $previewByAgenda = [
+        'agenda:935:2128' => 'sewer-commissioners-to-discuss-narrows-flow-progress-and-grant-application-anastasia-rudenko',
+        'agenda:937:2130' => 'comprehensive-zoning-bylaw-review-and-revision-steering-committee-to-consider-a-recommendation-for-reappointment-of-the-following-members-jane-gleason',
+    ];
+    $agendaKey = newsroom_correction_source((string) ($row['agenda_url'] ?? ''), 'meeting_location');
+    if (isset($previewByAgenda[$agendaKey])) {
+        $edition = newsroom_verified_preview_correction($previewByAgenda[$agendaKey]);
+        if ($edition !== null) {
+            $row['story_summary'] = $edition['summary'];
+            $row['story_dek'] = $edition['dek'];
+        }
+    }
     $bodyName = (string) ($row['body_name'] ?? '');
     $signal = newsroom_body_signal($bodyName);
     $structured = newsroom_parse_json($row['agenda_structured_json'] ?? null);
@@ -1147,9 +1159,28 @@ function newsroom_event_presenter(array $row): array
 function newsroom_verified_preview_correction(string $slug): ?array
 {
     $communitySlug = 'community-events-committee-to-discuss-matt-stanton-s-wareham-veterans-day-organization-inc-veterans-day-parade-5-000-00';
+    $verified = [
+        'comprehensive-zoning-bylaw-review-and-revision-steering-committee-to-consider-a-recommendation-for-reappointment-of-the-following-members-jane-gleason' => [
+            'date' => '2026-12-14',
+            'source' => 'agenda:937:2130',
+            'original' => 'Comprehensive Zoning Bylaw Review and Revision Steering Committee to Consider a. Recommendation for reappointment of the following members: Jane Gleason',
+            'headline' => 'Zoning committee to hear bylaw update and consider seven appointments',
+            'summary' => 'The zoning bylaw steering committee will hear Judi Barrett’s report on the revision and its next steps on Monday, December 14, at 2 p.m.',
+            'details' => 'The committee will consider recommending six members for reappointment and Elizabeth Arone for appointment. It meets in Room 24 of Memorial Town Hall, 54 Marion Road, and on Zoom, webinar ID 991 5146 7489.',
+        ],
+        'sewer-commissioners-to-discuss-narrows-flow-progress-and-grant-application-anastasia-rudenko' => [
+            'date' => '2026-12-10',
+            'source' => 'agenda:935:2128',
+            'original' => 'Sewer Commissioners to Discuss Narrows Flow Progress and Grant application – Anastasia Rudenko',
+            'headline' => 'Sewer commissioners to consider two lift station upgrades before Narrows workshop',
+            'summary' => 'Sewer commissioners will consider upgrades to the Riverside and North Street lift stations at 2 p.m. Thursday, December 10. A separate 2:30 p.m. workshop covers Narrows flow and a grant application.',
+            'details' => 'Both sessions take place in Room 520 of the Multi-Service Center, 48 Marion Road. The 2 p.m. agenda also lists the abatement policy, a waterline update and an agreement for the second phase of water pollution control facility improvements.',
+        ],
+    ];
+    $verifiedCopy = $verified[$slug] ?? null;
     $isCommunity = $slug === $communitySlug;
     $isZoning = $slug === 'zoning-board-of-appeals-to-hear-5-tow-road-special-permit';
-    if (!$isCommunity && !$isZoning && $slug !== 'affordable-housing-trust-to-discuss-discussion-and-and-possible-vote') {
+    if (!$verifiedCopy && !$isCommunity && !$isZoning && $slug !== 'affordable-housing-trust-to-discuss-discussion-and-and-possible-vote') {
         return null;
     }
     static $editions = [];
@@ -1166,10 +1197,27 @@ function newsroom_verified_preview_correction(string $slug): ?array
             AND m.meeting_date = :meeting_date
             AND NOT EXISTS (SELECT 1 FROM publication_reviews pr WHERE pr.story_id = s.id)
           ORDER BY ma.is_primary DESC, ma.posted_at DESC, ma.id DESC LIMIT 1',
-        [':slug' => $slug, ':meeting_date' => $isCommunity ? '2026-12-07' : ($isZoning ? '2026-12-09' : '2026-12-08')]
+        [':slug' => $slug, ':meeting_date' => $verifiedCopy['date'] ?? ($isCommunity ? '2026-12-07' : ($isZoning ? '2026-12-09' : '2026-12-08'))]
     );
     $editions[$slug] = null;
     $record = $rows[0] ?? [];
+    if ($verifiedCopy !== null) {
+        if (newsroom_correction_source((string) ($record['agenda_url'] ?? ''), 'meeting_location') !== $verifiedCopy['source']
+            || newsroom_public_headline((string) ($record['headline'] ?? '')) !== $verifiedCopy['original']) {
+            return null;
+        }
+        $edition = [
+            'headline' => $verifiedCopy['headline'], 'dek' => $verifiedCopy['summary'],
+            'summary' => $verifiedCopy['summary'], 'body_html' => '<p>' . htmlspecialchars($verifiedCopy['details']) . '</p>',
+        ];
+        if ($verifiedCopy['source'] === 'agenda:935:2128') {
+            $edition['correction'] = newsroom_correction_note([
+                'note' => 'An earlier version placed the Narrows grant application on the 2 p.m. agenda. It appears on the separate 2:30 p.m. workshop agenda.',
+                'evidence_url' => 'https://www.wareham.gov/AgendaCenter/ViewFile/Agenda/_12102026-1544?packet=true', 'created_at' => '2026-12-10',
+            ]);
+        }
+        return $editions[$slug] = $edition;
+    }
     if ($isZoning) {
         if (newsroom_correction_source((string) ($record['agenda_url'] ?? ''), 'meeting_location') !== 'agenda:933:2122'
             || $record['headline'] !== 'Zoning Board of Appeals to Hear 5 Tow Road Special Permit') {
@@ -1303,14 +1351,35 @@ function newsroom_upper_cape_venue_correction(array $row): ?array
 function newsroom_verified_event_copy(array $row, string $description): ?array
 {
     $editions = [
-        // December 10 Redevelopment Authority agenda, town Agenda Center item 929 (file 2088).
+        '2087' => [
+            'start' => '2026-12-10 14:00:00',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'Sewer commissioners to consider Riverside and North Street lift station upgrades',
+            'summary' => 'Sewer commissioners meet at 2 p.m. Thursday, December 10, in Room 520 of the Multi-Service Center, 48 Marion Road.',
+            'details' => 'The agenda also includes an abatement policy, a waterline update and an agreement for water pollution control facility improvements.',
+        ],
+        '2086' => [
+            'start' => '2026-12-10 14:30:00',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'Sewer workshop to cover Narrows flow and grant application',
+            'summary' => 'Sewer commissioners will discuss Narrows flow and a grant application at a 2:30 p.m. workshop on Thursday, December 10.',
+            'details' => 'The workshop follows the regular meeting in Room 520 of the Multi-Service Center, 48 Marion Road. The agenda also lists wastewater planning responsibilities and environmental justice.',
+        ],
+        '2088' => [
+            'start' => '2026-12-14 14:00:00',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'Zoning committee to hear bylaw update and consider seven appointments',
+            'summary' => 'The zoning bylaw steering committee will hear Judi Barrett’s report on the revision and its next steps on Monday, December 14, at 2 p.m.',
+            'details' => 'The committee will consider recommending six members for reappointment and Elizabeth Arone for appointment. It meets in Room 24 of Memorial Town Hall, 54 Marion Road, and on Zoom, webinar ID 991 5146 7489.',
+        ],
         '2078' => [
             'start' => '2026-12-10 09:00:00',
-            'source_title' => 'Wareham Redevelopment Authority Meeting Agenda 12-10-2026',
-            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-            'title' => 'Redevelopment Authority to consider storefront grants and festival funding',
-            'summary' => 'The Wareham Redevelopment Authority will consider storefront renovation grant applications and festival funding at 9 a.m. Thursday, December 10, in Room 27 at Town Hall, 54 Marion Road.',
-            'details' => 'Members are also scheduled to vote on $2,900 in unpaid invoices, discuss priorities for 2027 and hear an update on grant applications for next year’s RideCircuit program.',
+            'digest' => '21af0988c33d44c72b87645255de24e9776c88e263f2f8e2dfa057c731f52c99',
+            'title' => 'Redevelopment Authority posts amended notice for December 10',
+            'summary' => 'The town lists a 9 a.m. meeting Thursday, December 10, in Room 27 at Town Hall, 54 Marion Road, with Zoom access.',
+            'details' => 'The packet contains a December 10 agenda and an attachment marked amended that is dated September 10. The two documents list different business. The December agenda lists storefront grants and festival funding.',
+            'zoom_url' => 'https://zoom.us/j/93021432259?pwd=rRzPqyakvdKrmSKgII3C2iVH5PC05y.1',
+            'source_title' => '***Amended*** Redevelopment Authority Meeting Agenda 12-10-2026',
         ],
         // Town agenda documents 9430, 9436 and 9452, checked December 7.
         '2085' => [
