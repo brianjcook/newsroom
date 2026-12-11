@@ -158,8 +158,19 @@ jobs:
           import subprocess
           for host in ['warehamtimes.com', 'www.warehamtimes.com']:
               for attempt in range(3):
-                  url = 'https://' + host + '/?healthcheck=' + str(time.time_ns())
-                  page = subprocess.check_output(['curl', '--fail', '--silent', '--show-error', '--location', '--max-time', '45', '-H', 'Cache-Control: no-cache', url], text=True)
+                  for retry in range(2):
+                      url = 'https://' + host + '/?healthcheck=' + str(time.time_ns())
+                      try:
+                          page = subprocess.check_output([
+                              'curl', '--fail', '--silent', '--show-error', '--location',
+                              '--max-time', '45', '-H', 'Cache-Control: no-cache', url
+                          ], text=True)
+                          break
+                      except subprocess.CalledProcessError as error:
+                          if error.returncode != 28 or retry:
+                              raise
+                          print(host, 'timed out, retrying with a fresh request', flush=True)
+                          time.sleep(3)
                   print(host, attempt + 1, 'homepage received')
                   if 'Fatal error' in page or 'Uncaught PDOException' in page:
                       raise SystemExit('Homepage still contains a database fatal error: ' + page[:2000])

@@ -176,6 +176,9 @@ function newsroom_schedule_worker_refresh(): void
     $scheduled = true;
     register_shutdown_function(static function (): void {
         try {
+            if (function_exists('fastcgi_finish_request')) {
+                fastcgi_finish_request();
+            }
             newsroom_maybe_trigger_worker_refresh();
         } catch (Throwable $exception) {
             error_log('Newsroom background refresh failed: ' . $exception->getMessage());
@@ -310,14 +313,14 @@ function newsroom_maybe_trigger_worker_refresh(): void
     $hostRunner = $root . DIRECTORY_SEPARATOR . 'worker' . DIRECTORY_SEPARATOR . 'scripts' . DIRECTORY_SEPARATOR . 'run_daily_host.sh';
     $command = is_file($hostRunner)
         ? sprintf(
-            'cd %s && nohup env %s sh %s >> %s 2>&1 &',
+            'cd %s || exit 1; nohup env %s sh %s </dev/null >> %s 2>&1 &',
             escapeshellarg($root),
             implode(' ', $envParts),
             escapeshellarg($hostRunner),
             escapeshellarg($logsDir . DIRECTORY_SEPARATOR . 'run_daily.log')
         )
         : sprintf(
-            'cd %s && nohup env %s python3 worker/scripts/run_daily.py >> %s 2>&1 &',
+            'cd %s || exit 1; nohup env %s python3 worker/scripts/run_daily.py </dev/null >> %s 2>&1 &',
             escapeshellarg($root),
             implode(' ', $envParts),
             escapeshellarg($logsDir . DIRECTORY_SEPARATOR . 'run_daily.log')
