@@ -1109,6 +1109,10 @@ function newsroom_event_presenter(array $row): array
         }
     }
     $previewByAgenda = [
+        'agenda:938:2131' => 'cultural-council-to-review-continue-process-of-voting-due-to-not-being-able-to-complete-in-previous-meeting-council-to-review-deliberate-and-vot',
+        'agenda:939:2132' => 'planning-board-to-review-5-tow-road-r-j-motto-inc-requesting-to-construct-50-x100-structure-with-4-contractor-bays-and-associated-parking-lot-site-plan',
+        'agenda:940:2133' => 'select-board-to-discuss-comprehensive-zoning-bylaw-review-and-revision-steering-committee-seat',
+        'agenda:941:2134' => 'conservation-commission-to-hear-notice-of-public-hearing-2026-12-16',
         'agenda:935:2128' => 'sewer-commissioners-to-discuss-narrows-flow-progress-and-grant-application-anastasia-rudenko',
         'agenda:937:2130' => 'comprehensive-zoning-bylaw-review-and-revision-steering-committee-to-consider-a-recommendation-for-reappointment-of-the-following-members-jane-gleason',
     ];
@@ -1160,6 +1164,42 @@ function newsroom_verified_preview_correction(string $slug): ?array
 {
     $communitySlug = 'community-events-committee-to-discuss-matt-stanton-s-wareham-veterans-day-organization-inc-veterans-day-parade-5-000-00';
     $verified = [
+        'cultural-council-to-review-continue-process-of-voting-due-to-not-being-able-to-complete-in-previous-meeting-council-to-review-deliberate-and-vot' => [
+            'date' => '2026-12-15',
+            'source' => 'agenda:938:2131',
+            'original' => 'Cultural Council to Review Continue process of voting due to not being able to complete in previous meeting: Council to review, deliberate, and vot',
+            'headline' => 'Cultural Council to resume grant votes with $13,400 spending cap',
+            'summary' => 'The Wareham Cultural Council will resume voting on fiscal 2027 grants on Tuesday, December 15, at 5:30 p.m. in Room 24 at Town Hall, 54 Marion Road.',
+            'details' => 'The council did not finish voting at its previous meeting. The $13,400 limit applies to all awards combined. Members will weigh applications against local funding priorities and guidelines.',
+            'next_step' => 'The agenda does not list individual applicants or award amounts. The council’s votes will determine which projects receive funding.',
+        ],
+        'planning-board-to-review-5-tow-road-r-j-motto-inc-requesting-to-construct-50-x100-structure-with-4-contractor-bays-and-associated-parking-lot-site-plan' => [
+            'date' => '2026-12-14',
+            'source' => 'agenda:939:2132',
+            'original' => 'Planning Board to Review 5 Tow Road - R.J. Motto Inc. Requesting To Construct 50\' X100\' Structure With 4 Contractor Bays And Associated Parking Lot Site Plan',
+            'headline' => 'Planning Board to review Onset Avenue store and Tow Road contractor bays',
+            'summary' => 'A drive-through convenience store at 447 Onset Avenue and four contractor bays at 5 Tow Road are on the Planning Board’s agenda for Monday, December 14, at 6 p.m.',
+            'details' => 'The Onset Avenue proposal calls for a 3,845-square-foot store, four fuel dispensers and a separate diesel dispenser. R.J. Motto Inc. proposes a 50-by-100-foot building and parking at 5 Tow Road. The board meets in Room 520 of the Multi-Service Center, 48 Marion Road, and on Zoom.',
+            'next_step' => 'The board also has a request to postpone the solar hearing for 320 County Road. The Conservation Commission has a separate hearing on 447 Onset Avenue on December 16.',
+        ],
+        'select-board-to-discuss-comprehensive-zoning-bylaw-review-and-revision-steering-committee-seat' => [
+            'date' => '2026-12-15',
+            'source' => 'agenda:940:2133',
+            'original' => 'Select Board to Discuss Comprehensive Zoning Bylaw Review And Revision Steering Committee Seat',
+            'headline' => 'Select Board to consider vendor fees and $1,500 for senior center flooring',
+            'summary' => 'The Wareham Select Board may vote Tuesday, December 15, on vendor fees and whether to accept a $1,500 donation from Salerno’s for flooring at the Council on Aging.',
+            'details' => 'The board also plans to interview Elizabeth Arone for the zoning bylaw steering committee and consider six reappointments. The meeting starts at 7 p.m. in Room 520 of the Multi-Service Center, 48 Marion Road, with Zoom access.',
+            'next_step' => 'The agenda gives no proposed fee amounts. The zoning committee terms under consideration would run through December 31, 2027.',
+        ],
+        'conservation-commission-to-hear-notice-of-public-hearing-2026-12-16' => [
+            'date' => '2026-12-16',
+            'source' => 'agenda:941:2134',
+            'original' => 'Conservation Commission to Hear Notice of Public Hearing',
+            'headline' => 'Conservation Commission to revisit Hamilton Beach and Onset Avenue plans',
+            'summary' => 'The Conservation Commission will resume hearings Wednesday, December 16, on replacing sand at Hamilton Beach and building a convenience store and fuel station at 447 Onset Avenue.',
+            'details' => 'The Hamilton Beach Association proposes adding sand to eroded areas between Turner and Glen avenues. The Onset Avenue plan includes a drive-through and separate diesel fueling area. The commission meets at 6 p.m. in Room 520 of the Multi-Service Center, 48 Marion Road, and on Zoom.',
+            'next_step' => 'The beach proposal is listed as NOI-199 and the Onset Avenue plan as NOI-194. The agenda allows discussion and possible votes on both.',
+        ],
         'comprehensive-zoning-bylaw-review-and-revision-steering-committee-to-consider-a-recommendation-for-reappointment-of-the-following-members-jane-gleason' => [
             'date' => '2026-12-14',
             'source' => 'agenda:937:2130',
@@ -1208,6 +1248,7 @@ function newsroom_verified_preview_correction(string $slug): ?array
         }
         $edition = [
             'headline' => $verifiedCopy['headline'], 'dek' => $verifiedCopy['summary'],
+            'next_step' => $verifiedCopy['next_step'] ?? null,
             'summary' => $verifiedCopy['summary'], 'body_html' => '<p>' . htmlspecialchars($verifiedCopy['details']) . '</p>',
         ];
         if ($verifiedCopy['source'] === 'agenda:935:2128') {
@@ -1351,6 +1392,49 @@ function newsroom_upper_cape_venue_correction(array $row): ?array
 function newsroom_verified_event_copy(array $row, string $description): ?array
 {
     $editions = [
+        '2089' => [
+            'start' => '2026-12-15 17:30:00',
+            'source_title' => 'Cultural Council Meeting Agenda 12-15-2026',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'Cultural Council to resume grant votes with $13,400 spending cap',
+            'summary' => 'The Wareham Cultural Council will resume voting on fiscal 2027 grants on Tuesday, December 15, at 5:30 p.m. in Room 24 at Town Hall, 54 Marion Road.',
+            'details' => 'The council did not finish voting at its previous meeting. The $13,400 limit applies to all awards combined. Members will weigh applications against local funding priorities and guidelines.',
+        ],
+        '2090' => [
+            'start' => '2026-12-17 16:00:00',
+            'source_title' => 'Onset Fire District Office of the Prudential Committee Meeting Agenda 12-17-2026',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'Onset Fire District committee to discuss 5–9 East Central Avenue',
+            'summary' => 'The Onset Fire District’s Prudential Committee may vote on 5–9 East Central Avenue when it meets Thursday, December 17, at 4 p.m. at 15 Sand Pond Road in Onset.',
+            'details' => 'The agenda gives no details about the proposed action. The committee will also hear reports from the fire chief and clerk-treasurer and review minutes from the November 19 tax classification hearing.',
+        ],
+        '2091' => [
+            'start' => '2026-12-14 18:00:00',
+            'source_title' => 'Planning Board Meeting Agenda 12-14-2026',
+            'digest' => 'db6a54b288249dcef9e3a40587ce7b2bcd8388cf32e71bd66f2f7c9edcfc3ac3',
+            'title' => 'Planning Board to review Onset Avenue store and Tow Road contractor bays',
+            'summary' => 'A drive-through convenience store at 447 Onset Avenue and four contractor bays at 5 Tow Road are on the Planning Board’s agenda for Monday, December 14, at 6 p.m.',
+            'details' => 'The Onset Avenue proposal calls for a 3,845-square-foot store, four fuel dispensers and a separate diesel dispenser. R.J. Motto Inc. proposes a 50-by-100-foot building and parking at 5 Tow Road. The board meets in Room 520 of the Multi-Service Center, 48 Marion Road, and on Zoom.',
+            'zoom_url' => 'https://us02web.zoom.us/j/87405894165?pwd=UTBWRFN1UHFTSHc4Ui9tWGw4bllxQT09',
+        ],
+        '2092' => [
+            'start' => '2026-12-15 19:00:00',
+            'source_title' => 'Select Board Meeting Agenda December 15, 2026',
+            'digest' => 'e9f1ae401dc4c1715887138daf365bf39b2c3acea47139969e2d6a6006ded5f5',
+            'title' => 'Select Board to consider vendor fees and $1,500 for senior center flooring',
+            'summary' => 'The Wareham Select Board may vote Tuesday, December 15, on vendor fees and whether to accept a $1,500 donation from Salerno’s for flooring at the Council on Aging.',
+            'details' => 'The board also plans to interview Elizabeth Arone for the zoning bylaw steering committee and consider six reappointments. The meeting starts at 7 p.m. in Room 520 of the Multi-Service Center, 48 Marion Road, with Zoom access.',
+            'zoom_url' => 'https://us02web.zoom.us/j/83258925070?pwd=dzh3SmlzTzBLaG1teEJmakpZb2lsZz09',
+        ],
+        '2093' => [
+            'start' => '2026-12-16 18:00:00',
+            'source_title' => 'Conservation Commission Public Hearing Meeting Agenda 12/16/2026',
+            'digest' => 'a8b4b55f61f9d9eb1cf06617a598da879431484c338bc2a936ecc8b2a55a91c3',
+            'title' => 'Conservation Commission to revisit Hamilton Beach and Onset Avenue plans',
+            'summary' => 'The Conservation Commission will resume hearings Wednesday, December 16, on replacing sand at Hamilton Beach and building a convenience store and fuel station at 447 Onset Avenue.',
+            'details' => 'The Hamilton Beach Association proposes adding sand to eroded areas between Turner and Glen avenues. The Onset Avenue plan includes a drive-through and separate diesel fueling area. The commission meets at 6 p.m. in Room 520 of the Multi-Service Center, 48 Marion Road, and on Zoom.',
+            'zoom_url' => 'https://us02web.zoom.us/j/85387402955?pwd=NzFNc0NsUzVvQ2JZa1N5cHVxUmZKUT09',
+        ],
         '2087' => [
             'start' => '2026-12-10 14:00:00',
             'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
@@ -1740,10 +1824,17 @@ function newsroom_story_next_steps(array $story): string
     $when = newsroom_format_meeting_datetime($meetingDate !== '' ? $meetingDate : null, $meetingTime !== '' ? $meetingTime : null, '');
 
     if ($storyType === 'meeting_preview') {
-        if ($when !== '') {
-            return 'The next step is the meeting itself: ' . $bodyName . ' is scheduled for ' . $when . '. After that, the newsroom can compare the discussion, votes, and any posted minutes against the preview.';
+        $today = new DateTimeImmutable('today', new DateTimeZone('America/New_York'));
+        if ($meetingDate !== '' && $meetingDate < $today->format('Y-m-d')) {
+            return 'This preview describes the posted agenda. See the meeting record for any votes or decisions.';
         }
-        return 'The next step is the meeting itself, followed by any votes, follow-up actions, and posted minutes.';
+        if (!empty($story['next_step'])) {
+            return $story['next_step'];
+        }
+        if ($when !== '') {
+            return 'The meeting is scheduled for ' . $when . '. Check the official agenda for changes.';
+        }
+        return 'Check the official agenda for meeting details and any changes.';
     }
 
     if ($storyType === 'minutes_recap') {
