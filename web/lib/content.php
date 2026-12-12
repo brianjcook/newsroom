@@ -966,7 +966,8 @@ function newsroom_normalize_street_types(string $value): string
         '/\bHwy\.?(?=\s|,|$)/i' => 'Highway',
         '/\bLn\.?(?=\s|,|$)/i' => 'Lane',
         '/\bBlvd\.?(?=\s|,|$)/i' => 'Boulevard',
-        '/\bSt\.?(?=\s|,|$)/i' => 'Street',
+        // Keep saint names in venue names such as St. Margaret's Parish Hall.
+        "/\\bSt\\.?\\s+[\\p{L}’'-]+\\s+(?:Church|Parish|Chapel|Cathedral)\\b(*SKIP)(*F)|\\bSt\\.?(?=\\s|,|$)/iu" => 'Street',
         '/\bDr\.?(?=\s|,|$)/i' => 'Drive',
     ];
 
@@ -1395,6 +1396,15 @@ function newsroom_upper_cape_venue_correction(array $row): ?array
 function newsroom_verified_event_copy(array $row, string $description): ?array
 {
     $editions = [
+        '2076' => [
+            'start' => '2026-12-12 09:00:00',
+            'source_title' => "St. Margaret's Christmas Fair",
+            'source_location' => "St. Margaret's Church 141 Main Street Buzzards Bay, MA 02532",
+            'location' => "St. Margaret's Parish Hall, 141 Main Street, Buzzards Bay, MA 02532",
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'summary' => 'The Christmas fair runs from 9 a.m. to 3 p.m. Saturday, December 12, at St. Margaret’s Parish Hall, 141 Main Street in Buzzards Bay.',
+            'details' => 'The parish lists a bake sale, food court and music with a DJ. Proceeds benefit St. Margaret’s and St. Mary’s churches.',
+        ],
         '2089' => [
             'start' => '2026-12-15 17:30:00',
             'source_title' => 'Cultural Council Meeting Agenda 12-15-2026',
@@ -1534,6 +1544,7 @@ function newsroom_verified_event_copy(array $row, string $description): ?array
     $edition = is_string($id) ? ($editions[$id] ?? null) : null;
     if (!$edition || ($row['starts_at'] ?? '') !== $edition['start']
         || (isset($edition['source_title']) && ($row['title'] ?? '') !== $edition['source_title'])
+        || (isset($edition['source_location']) && newsroom_display_location($row['address_text'] ?? $row['location_name'] ?? null) !== $edition['source_location'])
         || hash('sha256', $description) !== $edition['digest']) {
         return null;
     }
@@ -1565,6 +1576,7 @@ function newsroom_community_event_presenter(array $row): array
     }
 
     $edition = newsroom_verified_event_copy($row, $description);
+    $locationName = $edition['location'] ?? $locationName;
     $meetUrl = $edition['meet_url'] ?? ($schoolCouncil['join_url'] ?? null);
     if (!empty($edition['cancelled'])) {
         $locationName = '';
@@ -2544,7 +2556,7 @@ function newsroom_storyworthy_community_events(int $limit = 6): array
             COALESCE(NULLIF(ce.coverage_override, ""), ce.suggested_coverage_mode) AS effective_coverage_mode
          FROM community_events ce
          WHERE ce.is_hidden = 0
-           AND ce.starts_at >= ' . newsroom_local_now_sql() . '
+           AND (ce.starts_at >= ' . newsroom_local_now_sql() . ' OR ce.ends_at > ' . newsroom_local_now_sql() . ')
            AND COALESCE(NULLIF(ce.coverage_override, ""), ce.suggested_coverage_mode) IN ("brief", "full_story")
          ORDER BY COALESCE(ce.score_override, ce.editorial_score) DESC, ce.starts_at ASC
          LIMIT :limit',
@@ -2567,7 +2579,7 @@ function newsroom_upcoming_community_events(int $limit = 20): array
             COALESCE(NULLIF(ce.coverage_override, ""), ce.suggested_coverage_mode) AS effective_coverage_mode
          FROM community_events ce
          WHERE ce.is_hidden = 0
-           AND ce.starts_at >= ' . newsroom_local_now_sql() . '
+           AND (ce.starts_at >= ' . newsroom_local_now_sql() . ' OR ce.ends_at > ' . newsroom_local_now_sql() . ')
          ORDER BY ce.starts_at ASC, COALESCE(ce.score_override, ce.editorial_score) DESC
          LIMIT :limit',
         [':limit' => $limit]
