@@ -226,8 +226,8 @@ function newsroom_maybe_trigger_worker_refresh(): void
 
     $now = time();
     $runStatus = strtolower(trim((string) ($latestRun['run_status'] ?? '')));
-    $startedAt = !empty($latestRun['started_at']) ? strtotime((string) $latestRun['started_at']) : false;
-    $finishedAt = !empty($latestRun['finished_at']) ? strtotime((string) $latestRun['finished_at']) : false;
+    $startedAt = !empty($latestRun['started_at']) ? strtotime($latestRun['started_at'] . ' UTC') : false;
+    $finishedAt = !empty($latestRun['finished_at']) ? strtotime($latestRun['finished_at'] . ' UTC') : false;
 
     if ($runStatus === 'running' && is_int($startedAt) && $startedAt > ($now - 7200)) {
         return;
@@ -284,7 +284,8 @@ function newsroom_maybe_trigger_worker_refresh(): void
     $publisherPath = $root . DIRECTORY_SEPARATOR . 'worker' . DIRECTORY_SEPARATOR . 'newsroom' . DIRECTORY_SEPARATOR . 'publish.py';
     $publisherUpdatedAt = is_file($publisherPath) ? filemtime($publisherPath) : false;
     $publisherChanged = is_int($publisherUpdatedAt) && is_int($startedAt) && $publisherUpdatedAt > $startedAt;
-    if (!$needsContextBootstrap && !$publisherChanged && is_int($finishedAt) && $finishedAt > ($now - 43200)) {
+    if ($runStatus === 'completed' && !$needsContextBootstrap && !$publisherChanged
+        && is_int($finishedAt) && $finishedAt > ($now - 43200)) {
         return;
     }
 
@@ -1519,6 +1520,8 @@ function newsroom_verified_event_copy(array $row, string $description): ?array
         ],
         '2062' => [
             'start' => '2026-12-14 18:30:00',
+            'source_title' => 'Charles Dickens - A Christmas Carol - Performance',
+            'title' => 'Wareham Free Library hosts A Christmas Carol as a live radio play',
             'digest' => '26209133c0ed5bd64f28552ab3ced84d4a1b56a9f5bd6210223c46e1a4872e1b',
             'summary' => 'WatermelonAlligator Theatre Company performs A Christmas Carol as a radio play with music and live sound effects at Wareham Free Library on Monday, December 14, at 6:30 p.m.',
             'details' => 'Admission is free and no registration is required. The library closes at 5 p.m. and opens its doors for the performance at 6 p.m., at 59 Marion Road. The town calendar lists an 8 p.m. finish.',
@@ -4886,11 +4889,18 @@ function newsroom_latest_run_status(): ?array
         return null;
     }
 
-    $finishedAt = !empty($row['finished_at']) ? strtotime((string) $row['finished_at']) : false;
-    $ageHours = $finishedAt !== false ? round((time() - $finishedAt) / 3600, 1) : null;
-    $row['age_hours'] = $ageHours;
-    $row['is_stale'] = $ageHours === null || $ageHours > 24;
-    $row['health_label'] = !empty($row['is_stale']) ? 'Stale' : 'Fresh';
+    $status = strtolower(trim((string) $row['run_status']));
+    $timestamp = $row['finished_at'] ?: $row['started_at'];
+    $stamp = $timestamp ? strtotime($timestamp . ' UTC') : false;
+    $age = $stamp === false ? null : max(0, time() - $stamp);
+    $row['age_hours'] = $age === null ? null : round($age / 3600, 1);
+    $row['health_label'] = match ($status) {
+        'running' => $age !== null && $age < 7200 ? 'Running' : 'Overdue',
+        'failed' => 'Failed',
+        'completed' => $row['finished_at'] && $age !== null && $age <= 86400 ? 'Fresh' : 'Stale',
+        default => 'Unknown',
+    };
+    $row['is_stale'] = !in_array($row['health_label'], ['Running', 'Fresh'], true);
     return $row;
 }
 

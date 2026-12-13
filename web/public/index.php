@@ -32,6 +32,9 @@ if ($workerStatus) {
     if ($utcTime !== false) {
         $refreshTime = $utcTime->setTimezone(new DateTimeZone('America/New_York'))->format('F j, Y g:i A T');
     }
+    if ($workerStatus['health_label'] === 'Overdue') {
+        $refreshLabel = 'Source check overdue. Last start';
+    }
     if ($finished) {
         $refreshLabel = match ($workerStatus['run_status']) {
             'completed' => 'Latest source check completed',
@@ -253,6 +256,7 @@ function newsroom_pill_style(array $signal): string
                 </div>
                 <p class="lead-story__summary"><?= htmlspecialchars((string) newsroom_community_event_summary($spotlightEvent)) ?></p>
             </article>
+            <?php if ($communityBriefs): ?>
             <section class="news-rail">
                 <h2 class="section-heading section-heading--tight">Community Briefs</h2>
                 <?php foreach ($communityBriefs as $event): ?>
@@ -266,11 +270,11 @@ function newsroom_pill_style(array $signal): string
                     </article>
                 <?php endforeach; ?>
             </section>
+            <?php endif; ?>
             <aside class="agenda-ledger">
-                <h2 class="section-heading section-heading--tight">Featured Listing</h2>
+                <h2 class="section-heading section-heading--tight">Plan your visit</h2>
                 <article class="event-item">
-                    <strong><?= htmlspecialchars((string) $spotlightEvent['event_tier']['label']) ?></strong>
-                    <p><?= htmlspecialchars((string) $spotlightEvent['event_tier']['summary']) ?></p>
+                    <p><?= htmlspecialchars((string) ($spotlightEvent['verified_details'] ?? $spotlightEvent['location_name'] ?? '')) ?></p>
                     <p><a href="<?= htmlspecialchars((string) $spotlightEvent['source_url']) ?>" target="_blank" rel="noopener noreferrer">Official listing</a></p>
                 </article>
             </aside>
