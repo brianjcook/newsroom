@@ -56,6 +56,13 @@ function newsroom_correction_seed(array $target): ?array
 {
     $key = $target['kind'] . '|' . $target['target'] . '|' . $target['source_key'];
     $seeds = [
+        'meeting_location|comprehensive zoning bylaw review and revision steering committee:2026-12-14|agenda:937:2130' => [
+            'old_value' => 'Wareham Memorial Town Hall, Room 24, and via Zoom',
+            'new_value' => 'Memorial Town Hall, Room 24, 54 Marion Road, Wareham, MA',
+            'evidence_url' => 'https://www.wareham.gov/AgendaCenter/ViewFile/Item/937?fileID=2130',
+            'note' => 'The map now uses the Town Hall street address. The town also lists Zoom webinar ID 991 5146 7489.',
+            'created_at' => '2026-12-14',
+        ],
         'meeting_location|historical commission:2026-12-02|agenda:923:2082' => [
             'old_value' => '44 Thirteenth Street, Wareham, MA, Room 24',
             'new_value' => 'Memorial Town Hall, Room 24, 54 Marion Road, Wareham, MA',
