@@ -720,8 +720,18 @@ def _clean_agenda_display_item(text: str) -> str:
     return re.sub(r"\s+", " ", cleaned).strip(" ,.;:-")
 
 
+def _is_agenda_footer(text: str) -> bool:
+    return bool(re.match(
+        r"^(?:(?:[a-z]+\s+\d{1,2},?\s+\d{4})[.,;]?\s+)?next meeting date\b"
+        r"|^attested(?:\s*[:_]|$)|^future meetings?\s+(?:first|second|third|fourth|last)\b",
+        text, re.IGNORECASE,
+    ))
+
+
 def _is_low_value_agenda_line(text: str) -> bool:
     lowered = _clean_agenda_display_item(text).lower().strip(" .;:-")
+    if _is_agenda_footer(lowered):
+        return True
     if not lowered:
         return True
     if re.search(r"\bappoint\s+(him|her|them)\b", lowered, flags=re.IGNORECASE) and not re.search(
@@ -1830,6 +1840,8 @@ def _looks_garbled(text: str) -> bool:
 
 def _is_low_value_focus_line(text: str) -> bool:
     lowered = _normalize_item_text(text).lower()
+    if _is_agenda_footer(lowered):
+        return True
     if re.fullmatch(r"(?:discussion(?:\s+and)*\s+(?:possible\s+)?vote|next steps)[\s.:;]*", lowered):
         return True
     if not lowered:
@@ -3142,6 +3154,16 @@ def _build_story_copy(meeting: Dict[str, object], source_item: Dict[str, object]
     meeting_time = _format_time(meeting["meeting_time"])
     location = _display_location(str(meeting["location_name"] or "")) or "a location not listed in the source"
     source_url = source_item["canonical_url"]
+    if (story_type == "meeting_preview" and str(meeting["meeting_date"]) == "2027-01-04"
+            and source_url == "https://www.wareham.gov/AgendaCenter/ViewFile/Item/944?fileID=2138"):
+        headline = "Veterans Council to discuss Purple Heart signs and family banners"
+        summary = ("The Wareham Veterans Council will discuss Purple Heart community signs and hear a family banner "
+                   "presentation on Monday, January 4, at 3:30 p.m. in Room 328 of the Multi-Service Center.")
+        details = ("The agenda also calls for forming a committee to plan a veterans memorial project at Town Hall "
+                   "with help from the parade committee. The posted agenda gives 46 Marion Road for the Multi-Service "
+                   "Center. The town calendar gives 48 Marion Road. Both specify Room 328.")
+        return headline, summary, summary, f"<p>{html.escape(details)}</p>", details, []
+
     if (story_type == "meeting_preview" and meeting["meeting_date"] == "2026-12-07"
             and source_url == "https://www.wareham.gov/AgendaCenter/ViewFile/Item/931?fileID=2120"):
         headline = "Community Events Committee to review parade reimbursement and senior luncheon requests"
@@ -3446,8 +3468,9 @@ def publish_stories_and_events(connection: Connection) -> PublishedCounts:
                 cursor.execute("SELECT state, revision_hash, approved_hash, reason FROM publication_reviews WHERE story_id = %s FOR UPDATE", (int(existing_story['id']),))
                 review = cursor.fetchone()
         desired_existing_slug = _story_slug(connection, meeting, story_type, headline, int(existing_story["id"])) if existing_story else None
-        # Keep the existing public link to the corrected December 8 housing preview.
+        # Preserve existing public links when repairing these generated previews.
         if existing_story and existing_story.get("slug") in (
+            "wareham-veterans-council-to-discuss-november-23-2026-next-meeting-date-jan-11-202-7-future-meetings-second-monday-of-month-attested",
             "affordable-housing-trust-to-discuss-discussion-and-and-possible-vote",
             "community-events-committee-to-discuss-matt-stanton-s-wareham-veterans-day-organization-inc-veterans-day-parade-5-000-00",
         ):

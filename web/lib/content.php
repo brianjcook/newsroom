@@ -1261,8 +1261,12 @@ function newsroom_verified_preview_correction(string $slug): ?array
     $editions[$slug] = null;
     $record = $rows[0] ?? [];
     if ($verifiedCopy !== null) {
+        $acceptedHeadlines = [$verifiedCopy['original']];
+        if (isset($verifiedCopy['incorrect_context'])) {
+            $acceptedHeadlines[] = $verifiedCopy['headline'];
+        }
         if (newsroom_correction_source((string) ($record['agenda_url'] ?? ''), 'meeting_location') !== $verifiedCopy['source']
-            || newsroom_public_headline((string) ($record['headline'] ?? '')) !== $verifiedCopy['original']) {
+            || !in_array(newsroom_public_headline((string) ($record['headline'] ?? '')), $acceptedHeadlines, true)) {
             return null;
         }
         $edition = [
