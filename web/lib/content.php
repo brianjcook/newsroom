@@ -1114,6 +1114,7 @@ function newsroom_event_presenter(array $row): array
         }
     }
     $previewByAgenda = [
+        'agenda:944:2138' => 'wareham-veterans-council-to-discuss-november-23-2026-next-meeting-date-jan-11-202-7-future-meetings-second-monday-of-month-attested',
         'agenda:938:2131' => 'cultural-council-to-review-continue-process-of-voting-due-to-not-being-able-to-complete-in-previous-meeting-council-to-review-deliberate-and-vot',
         'agenda:939:2132' => 'planning-board-to-review-5-tow-road-r-j-motto-inc-requesting-to-construct-50-x100-structure-with-4-contractor-bays-and-associated-parking-lot-site-plan',
         'agenda:940:2133' => 'select-board-to-discuss-comprehensive-zoning-bylaw-review-and-revision-steering-committee-seat',
@@ -1125,6 +1126,7 @@ function newsroom_event_presenter(array $row): array
     if (isset($previewByAgenda[$agendaKey])) {
         $edition = newsroom_verified_preview_correction($previewByAgenda[$agendaKey]);
         if ($edition !== null) {
+            $row['location_name'] = $edition['location_name'] ?? $row['location_name'] ?? null;
             $row['story_summary'] = $edition['summary'];
             $row['story_dek'] = $edition['dek'];
         }
@@ -1169,6 +1171,17 @@ function newsroom_verified_preview_correction(string $slug): ?array
 {
     $communitySlug = 'community-events-committee-to-discuss-matt-stanton-s-wareham-veterans-day-organization-inc-veterans-day-parade-5-000-00';
     $verified = [
+        'wareham-veterans-council-to-discuss-november-23-2026-next-meeting-date-jan-11-202-7-future-meetings-second-monday-of-month-attested' => [
+            'date' => '2027-01-04',
+            'source' => 'agenda:944:2138',
+            'original' => 'Wareham Veterans Council to Discuss November 23, 2026 Next meeting date - Jan 11, 202 7, Future Meetings Second Monday of Month Attested __________________',
+            'headline' => 'Veterans Council to discuss Purple Heart signs and family banners',
+            'summary' => 'The Wareham Veterans Council will discuss Purple Heart community signs and hear a family banner presentation on Monday, January 4, at 3:30 p.m. in Room 328 of the Multi-Service Center.',
+            'details' => 'The agenda also calls for forming a committee to plan a veterans memorial project at Town Hall with help from the parade committee. The posted agenda gives 46 Marion Road for the Multi-Service Center. The town calendar gives 48 Marion Road. Both specify Room 328.',
+            'next_step' => 'The council may approve four sets of previous minutes. Its agenda lists January 11 as the following meeting.',
+            'location' => 'Multi-Service Center, Room 328, Wareham, MA',
+            'incorrect_context' => '6 Marion Road',
+        ],
         'cultural-council-to-review-continue-process-of-voting-due-to-not-being-able-to-complete-in-previous-meeting-council-to-review-deliberate-and-vot' => [
             'date' => '2026-12-15',
             'source' => 'agenda:938:2131',
@@ -1203,7 +1216,7 @@ function newsroom_verified_preview_correction(string $slug): ?array
             'headline' => 'Conservation Commission to revisit Hamilton Beach and Onset Avenue plans',
             'summary' => 'The Conservation Commission will resume hearings Wednesday, December 16, on replacing sand at Hamilton Beach and building a convenience store and fuel station at 447 Onset Avenue.',
             'details' => 'The Hamilton Beach Association proposes adding sand to eroded areas between Turner and Glen avenues. The Onset Avenue plan includes a drive-through and separate diesel fueling area. The commission meets at 6 p.m. in Room 520 of the Multi-Service Center, 48 Marion Road, and on Zoom.',
-            'next_step' => 'The beach proposal is listed as NOI-199 and the Onset Avenue plan as NOI-194. The agenda allows discussion and possible votes on both.',
+            'next_step' => 'The amended agenda adds a request for a certificate of compliance at 192 Swifts Beach Road. The Hamilton Beach and Onset Avenue hearings remain on the agenda.',
         ],
         'comprehensive-zoning-bylaw-review-and-revision-steering-committee-to-consider-a-recommendation-for-reappointment-of-the-following-members-jane-gleason' => [
             'date' => '2026-12-14',
@@ -1257,6 +1270,14 @@ function newsroom_verified_preview_correction(string $slug): ?array
             'next_step' => $verifiedCopy['next_step'] ?? null,
             'summary' => $verifiedCopy['summary'], 'body_html' => '<p>' . htmlspecialchars($verifiedCopy['details']) . '</p>',
         ];
+        if (isset($verifiedCopy['location'])) {
+            $edition['location_name'] = $verifiedCopy['location'];
+            $edition['incorrect_context'] = $verifiedCopy['incorrect_context'];
+            $edition['correction'] = newsroom_correction_note([
+                'note' => 'An earlier version misstated the meeting location and treated a date from the minutes as an agenda item. The meeting is in Room 328 of the Multi-Service Center.',
+                'evidence_url' => $record['agenda_url'], 'created_at' => '2026-12-15',
+            ]);
+        }
         if ($verifiedCopy['source'] === 'agenda:935:2128') {
             $edition['correction'] = newsroom_correction_note([
                 'note' => 'An earlier version placed the Narrows grant application on the 2 p.m. agenda. It appears on the separate 2:30 p.m. workshop agenda.',
@@ -1441,13 +1462,56 @@ function newsroom_verified_event_copy(array $row, string $description): ?array
             'details' => 'The board also plans to interview Elizabeth Arone for the zoning bylaw steering committee and consider six reappointments. The meeting starts at 7 p.m. in Room 520 of the Multi-Service Center, 48 Marion Road, with Zoom access.',
             'zoom_url' => 'https://us02web.zoom.us/j/83258925070?pwd=dzh3SmlzTzBLaG1teEJmakpZb2lsZz09',
         ],
+        '2094' => [
+            'start' => '2026-12-04 15:30:00',
+            'source_title' => 'Veterans Council Meeting Agenda 01-04-2027',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'Date correction for the January 4 Veterans Council meeting',
+            'summary' => 'The Wareham Veterans Council will discuss Purple Heart community signs and hear a family banner presentation on Monday, January 4, at 3:30 p.m. in Room 328 of the Multi-Service Center.',
+            'details' => 'The town calendar dates this entry December 4. Its attached agenda and a second town calendar entry both give January 4 for the same meeting. The agenda gives 46 Marion Road and both calendar entries give 48. All identify Room 328.',
+            'corrected_start' => '2027-01-04 15:30:00',
+            'location' => 'Multi-Service Center, Room 328, Wareham, MA',
+        ],
+        '2095' => [
+            'start' => '2027-01-04 15:30:00',
+            'source_title' => 'Veterans Council Meeting Agenda 01-04-2027',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'Veterans Council to discuss Purple Heart signs and family banners',
+            'summary' => 'The Wareham Veterans Council will discuss Purple Heart community signs and hear a family banner presentation on Monday, January 4, at 3:30 p.m. in Room 328 of the Multi-Service Center.',
+            'details' => 'The agenda also calls for forming a committee to plan a veterans memorial project at Town Hall with help from the parade committee. The posted agenda gives 46 Marion Road for the Multi-Service Center. The town calendar gives 48 Marion Road. Both specify Room 328.',
+            'location' => 'Multi-Service Center, Room 328, Wareham, MA',
+        ],
+        '2097' => [
+            'start' => '2026-12-17 17:00:00',
+            'source_title' => 'Board of Assessors Meeting Agenda 12-17-2026',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'Assessors to review October minutes and hear director’s report',
+            'summary' => 'The Board of Assessors meets Thursday, December 17, at 5 p.m. in Room 24 at 54 Marion Road.',
+            'details' => 'The agenda includes the director’s report and the October 22 minutes. It also allows for review of motor vehicle and boat excise abatements if any come before the board.',
+        ],
+        '2099' => [
+            'start' => '2026-12-16 18:00:00',
+            'source_title' => '***Amended*** Wareham Fire District Prudential Committee Meeting Agenda 12-16-26',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'Wareham Fire District committee to discuss policies and vote on bills',
+            'summary' => 'The Wareham Fire District Prudential Committee meets Wednesday, December 16, at 6 p.m. at 2550 Cranberry Highway.',
+            'details' => 'The amended agenda includes a report from Fire Chief John Kelley, discussion of committee policies, a vote on bills and purchase orders, and public comment. The committee plans to end the evening in executive session.',
+        ],
+        '2098' => [
+            'start' => '2026-12-17 18:00:00',
+            'source_title' => 'School Committee Executive Session and Meeting Agenda 12-17-2026',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'School Committee to hear fiscal 2028 budget presentation',
+            'summary' => 'The School Committee’s public meeting begins Thursday, December 17, at 6:30 p.m. in Room 520 at 48 Marion Road. The fiscal 2028 budget presentation is scheduled for 7:05 p.m.',
+            'details' => 'A closed session is scheduled for 6 p.m. The public agenda includes a middle school principal’s report, public participation at 6:45 p.m. and a vote on a proposed high school pilot club.',
+        ],
         '2093' => [
             'start' => '2026-12-16 18:00:00',
-            'source_title' => 'Conservation Commission Public Hearing Meeting Agenda 12/16/2026',
+            'source_title' => '***Amended*** Conservation Commission Public Hearing Meeting Agenda 12/16/2026',
             'digest' => 'a8b4b55f61f9d9eb1cf06617a598da879431484c338bc2a936ecc8b2a55a91c3',
             'title' => 'Conservation Commission to revisit Hamilton Beach and Onset Avenue plans',
             'summary' => 'The Conservation Commission will resume hearings Wednesday, December 16, on replacing sand at Hamilton Beach and building a convenience store and fuel station at 447 Onset Avenue.',
-            'details' => 'The Hamilton Beach Association proposes adding sand to eroded areas between Turner and Glen avenues. The Onset Avenue plan includes a drive-through and separate diesel fueling area. The commission meets at 6 p.m. in Room 520 of the Multi-Service Center, 48 Marion Road, and on Zoom.',
+            'details' => 'The Hamilton Beach Association proposes adding sand to eroded areas between Turner and Glen avenues. The Onset Avenue plan includes a drive-through and separate diesel fueling area. The commission meets at 6 p.m. in Room 520 of the Multi-Service Center, 48 Marion Road, and on Zoom. The amended agenda adds a request for a certificate of compliance at 192 Swifts Beach Road.',
             'zoom_url' => 'https://us02web.zoom.us/j/85387402955?pwd=NzFNc0NsUzVvQ2JZa1N5cHVxUmZKUT09',
         ],
         '2087' => [
@@ -1598,8 +1662,8 @@ function newsroom_community_event_presenter(array $row): array
         'title' => $schoolCouncil['title'] ?? $edition['title'] ?? newsroom_public_headline((string) $row['title']),
         'slug' => (string) ($row['slug'] ?? ''),
         'local_url' => newsroom_community_event_url($row),
-        'starts_at' => (string) $row['starts_at'],
-        'ends_at' => (string) ($row['ends_at'] ?? ''),
+        'starts_at' => $edition['corrected_start'] ?? (string) $row['starts_at'],
+        'ends_at' => isset($edition['corrected_start']) ? '' : (string) ($row['ends_at'] ?? ''),
         'location_name' => $locationName,
         'location_map_url' => $meetUrl === null ? newsroom_google_maps_url($locationName) : null,
         'source_url' => (string) $row['source_url'],
@@ -2379,6 +2443,7 @@ function newsroom_story_context_bundle(int $storyId, int $entityLimit = 4, int $
                 ce.meta_json,
                 scl.relevance_score,
                 scl.context_reason,
+                story.slug AS story_slug,
                 (
                     SELECT COUNT(*)
                     FROM source_observations so_count
@@ -2386,6 +2451,7 @@ function newsroom_story_context_bundle(int $storyId, int $entityLimit = 4, int $
                       AND so_count.is_public_context = 1
                 ) AS public_observation_count
              FROM story_context_links scl
+             INNER JOIN stories story ON story.id = scl.story_id
              INNER JOIN context_entities ce ON ce.id = scl.entity_id
              WHERE scl.story_id = :story_id
              ORDER BY scl.relevance_score DESC, public_observation_count DESC, ce.entity_type ASC, ce.display_name ASC
@@ -2434,9 +2500,13 @@ function newsroom_story_context_bundle(int $storyId, int $entityLimit = 4, int $
          LIMIT :limit'
     );
 
+    $edition = newsroom_verified_preview_correction((string) $entities[0]['story_slug']);
     $seenContextDisplayKeys = [];
     foreach ($entities as $entity) {
         $displayName = newsroom_public_text((string) ($entity['display_name'] ?? ''));
+        if ($entity['entity_type'] === 'address' && ($edition['incorrect_context'] ?? null) === $displayName) {
+            continue;
+        }
         $displayKey = strtolower((string) preg_replace('/[^a-z0-9]+/i', '-', $displayName));
         if ($displayKey !== '' && isset($seenContextDisplayKeys[$displayKey])) {
             continue;
@@ -3814,6 +3884,7 @@ function newsroom_archive_results(array $filters = [], int $limit = 100): array
             ];
             [$row['summary_text']] = newsroom_corrected_event_description($source, $row['summary_text']);
             $edition = newsroom_verified_event_copy($source, $row['summary_text']);
+            $row['occurs_at'] = $edition['corrected_start'] ?? $row['occurs_at'];
             $row['title'] = $edition['title'] ?? $row['title'];
             $row['summary_text'] = $edition['summary'] ?? $row['summary_text'];
             $upperCape = newsroom_upper_cape_venue_correction($source);
