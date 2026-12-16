@@ -1034,6 +1034,15 @@ function newsroom_remote_details(array $structured): array
     ];
 }
 
+function newsroom_public_agenda_url(?string $url): ?string
+{
+    // The December 16 Conservation packet includes the amendment and the original notice.
+    if ($url === 'https://www.wareham.gov/AgendaCenter/ViewFile/Item/941?fileID=2134') {
+        return 'https://www.wareham.gov/AgendaCenter/ViewFile/Agenda/_12162026-1550?packet=true';
+    }
+    return $url;
+}
+
 function newsroom_story_meta_presenter(array $row): array
 {
     $row = newsroom_publication_reviewed_story($row);
@@ -1081,7 +1090,7 @@ function newsroom_story_meta_presenter(array $row): array
         'meeting_datetime' => newsroom_format_meeting_datetime($meetingDate, $meetingTime, (string) ($row['display_date'] ?? $row['published_at'] ?? '')),
         'location_name' => $locationName,
         'location_map_url' => $storyType === 'meeting_preview' ? newsroom_google_maps_url($locationName) : null,
-        'agenda_url' => !empty($row['agenda_url']) ? (string) $row['agenda_url'] : null,
+        'agenda_url' => newsroom_public_agenda_url(!empty($row['agenda_url']) ? (string) $row['agenda_url'] : null),
         'minutes_url' => !empty($row['minutes_url']) ? (string) $row['minutes_url'] : null,
         'summary_text' => newsroom_public_summary((string) ($row['summary'] ?? $row['dek'] ?? '')),
         'dek_text' => newsroom_public_summary((string) ($row['dek'] ?? '')),
@@ -1155,7 +1164,7 @@ function newsroom_event_presenter(array $row): array
         'body_signal' => $signal,
         'location_name' => $locationName,
         'location_map_url' => newsroom_google_maps_url($locationName),
-        'agenda_url' => !empty($row['agenda_url']) ? (string) $row['agenda_url'] : (string) ($row['source_url'] ?? ''),
+        'agenda_url' => newsroom_public_agenda_url(!empty($row['agenda_url']) ? (string) $row['agenda_url'] : (string) ($row['source_url'] ?? '')),
         'minutes_url' => !empty($row['minutes_url']) ? (string) $row['minutes_url'] : null,
         'remote' => $remote,
         'summary_text' => newsroom_public_summary((string) ($row['story_summary'] ?? $row['story_dek'] ?? $row['description'] ?? '')),
