@@ -24,6 +24,10 @@ if ($eventId <= 0 && strpos($requestPath, 'events/') === 0) {
 }
 
 $event = $eventId > 0 ? newsroom_community_event_by_id($eventId) : null;
+if ($event && (int) $event['id'] !== $eventId) {
+    header('Location: ' . $event['local_url'], true, 302);
+    exit;
+}
 $metaBits = $event ? newsroom_community_event_story_meta($event) : [];
 $summary = $event ? newsroom_community_event_summary($event) : '';
 $focus = $event ? newsroom_community_event_focus($event) : '';

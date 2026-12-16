@@ -1501,6 +1501,14 @@ function newsroom_verified_event_copy(array $row, string $description): ?array
             'summary' => 'The Wareham Fire District Prudential Committee meets Wednesday, December 16, at 6 p.m. at 2550 Cranberry Highway.',
             'details' => 'The amended agenda includes a report from Fire Chief John Kelley, discussion of committee policies, a vote on bills and purchase orders, and public comment. The committee plans to end the evening in executive session.',
         ],
+        '2101' => [
+            'start' => '2026-12-19 13:00:00',
+            'source_title' => '12 annual Christmas Dinner for the Seniors Veterans and those in need',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'Christmas dinner for seniors, veterans and neighbors in need set for December 19',
+            'summary' => 'The 12th annual Christmas dinner runs from 1 to 3 p.m. Saturday, December 19, at the Wareham Multi-Service Center, 48 Marion Road. The posted RSVP deadline was 5 p.m. December 15.',
+            'details' => 'The event includes a hot meal and live Christmas music. For questions about attending after the deadline, the flyer lists Deneen at 774-365-7459. The organizers are accepting hats, gloves and blankets at the center on weekdays from 10 a.m. to 1 p.m.',
+        ],
         '2098' => [
             'start' => '2026-12-17 18:00:00',
             'source_title' => 'School Committee Executive Session and Meeting Agenda 12-17-2026',
@@ -2624,6 +2632,15 @@ function newsroom_upcoming_events(int $limit = 10): array
     return array_map('newsroom_event_presenter', $rows);
 }
 
+// The town removed calendar entry 2100. Its December 17 meeting still has an active listing.
+function newsroom_school_listing_alias_sql(): string
+{
+    return '(ce.id = 274632 AND ce.starts_at = "2026-12-17 18:00:00"
+        AND EXISTS (SELECT 1 FROM community_events canonical
+                    WHERE canonical.id = 273409 AND canonical.is_hidden = 0
+                    AND canonical.starts_at = ce.starts_at))';
+}
+
 function newsroom_storyworthy_community_events(int $limit = 6): array
 {
     if (!newsroom_db_available()) {
@@ -2636,7 +2653,7 @@ function newsroom_storyworthy_community_events(int $limit = 6): array
             COALESCE(ce.score_override, ce.editorial_score) AS effective_score,
             COALESCE(NULLIF(ce.coverage_override, ""), ce.suggested_coverage_mode) AS effective_coverage_mode
          FROM community_events ce
-         WHERE ce.is_hidden = 0
+         WHERE ce.is_hidden = 0 AND NOT ' . newsroom_school_listing_alias_sql() . '
            AND (ce.starts_at >= ' . newsroom_local_now_sql() . ' OR ce.ends_at > ' . newsroom_local_now_sql() . ')
            AND COALESCE(NULLIF(ce.coverage_override, ""), ce.suggested_coverage_mode) IN ("brief", "full_story")
          ORDER BY COALESCE(ce.score_override, ce.editorial_score) DESC, ce.starts_at ASC
@@ -2659,7 +2676,7 @@ function newsroom_upcoming_community_events(int $limit = 20): array
             COALESCE(ce.score_override, ce.editorial_score) AS effective_score,
             COALESCE(NULLIF(ce.coverage_override, ""), ce.suggested_coverage_mode) AS effective_coverage_mode
          FROM community_events ce
-         WHERE ce.is_hidden = 0
+         WHERE ce.is_hidden = 0 AND NOT ' . newsroom_school_listing_alias_sql() . '
            AND (ce.starts_at >= ' . newsroom_local_now_sql() . ' OR ce.ends_at > ' . newsroom_local_now_sql() . ')
          ORDER BY ce.starts_at ASC, COALESCE(ce.score_override, ce.editorial_score) DESC
          LIMIT :limit',
@@ -2677,7 +2694,7 @@ function newsroom_community_event_by_id(int $id): ?array
 
     $statement = newsroom_db()->prepare(
         'SELECT
-            ce.*,
+            ce.*, ' . newsroom_school_listing_alias_sql() . ' AS is_school_alias,
             COALESCE(ce.score_override, ce.editorial_score) AS effective_score,
             COALESCE(NULLIF(ce.coverage_override, ""), ce.suggested_coverage_mode) AS effective_coverage_mode
          FROM community_events ce
@@ -2690,6 +2707,9 @@ function newsroom_community_event_by_id(int $id): ?array
         return null;
     }
 
+    if (!empty($row['is_school_alias'])) {
+        return newsroom_community_event_by_id(273409);
+    }
     return newsroom_community_event_presenter($row);
 }
 
@@ -3544,7 +3564,7 @@ function newsroom_topic_bundle(string $slug, int $storyLimit = 20, int $eventLim
             COALESCE(ce.score_override, ce.editorial_score) AS effective_score,
             COALESCE(NULLIF(ce.coverage_override, ""), ce.suggested_coverage_mode) AS effective_coverage_mode
          FROM community_events ce
-         WHERE ce.is_hidden = 0
+         WHERE ce.is_hidden = 0 AND NOT ' . newsroom_school_listing_alias_sql() . '
            AND REPLACE(CAST(ce.topic_tags_json AS CHAR(4000)), " ", "") LIKE :needle
          ORDER BY ce.starts_at ASC, COALESCE(ce.score_override, ce.editorial_score) DESC
          LIMIT :limit',
@@ -3833,7 +3853,7 @@ function newsroom_archive_results(array $filters = [], int $limit = 100): array
                 ce.score_override,
                 COALESCE(NULLIF(ce.coverage_override, ""), ce.suggested_coverage_mode) AS effective_coverage_mode
             FROM community_events ce
-            WHERE ce.is_hidden = 0
+            WHERE ce.is_hidden = 0 AND NOT ' . newsroom_school_listing_alias_sql() . '
         ) archive_items
         WHERE 1 = 1';
 
