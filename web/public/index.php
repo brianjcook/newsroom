@@ -45,6 +45,7 @@ if ($workerStatus) {
 }
 $lead = $stories[0] ?? null;
 $secondaryStories = array_slice($stories, 1);
+$calendarHighlights = $secondaryStories ? [] : newsroom_upcoming_community_events(3);
 $spotlightEvent = $communityEvents[0] ?? null;
 $communityBriefs = array_slice($communityEvents, 1);
 
@@ -120,13 +121,13 @@ function newsroom_pill_style(array $signal): string
                     <?php endif; ?>
                 </div>
             <?php else: ?>
-                <h2>Newsroom scaffold is live.</h2>
-                <p class="empty-state">Published stories will appear here once the worker discovers and processes Wareham source material.</p>
+                <h2><a href="/calendar">Wareham community calendar</a></h2>
+                <p class="empty-state">Browse local meetings, agendas and community events.</p>
             <?php endif; ?>
         </article>
 
         <section class="news-rail">
-            <h2 class="section-heading section-heading--tight">Latest Coverage</h2>
+            <h2 class="section-heading section-heading--tight"><?= $secondaryStories ? 'Latest Coverage' : 'On the Calendar' ?></h2>
             <?php if ($secondaryStories): ?>
                 <?php foreach (array_slice($secondaryStories, 0, 3) as $story): ?>
                     <article class="rail-story">
@@ -140,11 +141,13 @@ function newsroom_pill_style(array $signal): string
                     </article>
                 <?php endforeach; ?>
             <?php else: ?>
-                <article class="rail-story">
-                    <div class="story-card__meta">Status</div>
-                    <h3>Initial site scaffold</h3>
-                    <p>The public site is connected to the database schema and ready for published stories and official meeting listings.</p>
-                </article>
+                <?php foreach ($calendarHighlights as $event): ?>
+                    <article class="rail-story">
+                        <h3><a href="<?= htmlspecialchars($event['local_url']) ?>"><?= htmlspecialchars($event['title']) ?></a></h3>
+                        <p><?= htmlspecialchars(newsroom_community_event_summary($event)) ?></p>
+                    </article>
+                <?php endforeach; ?>
+                <a href="/calendar">Full calendar</a>
             <?php endif; ?>
         </section>
 
@@ -188,6 +191,7 @@ function newsroom_pill_style(array $signal): string
         </aside>
     </section>
 
+    <?php if ($priorityStories): ?>
     <h2 class="section-heading">Local Priorities</h2>
     <section class="story-masonry story-masonry--tight">
         <?php foreach ($priorityStories as $story): ?>
@@ -202,7 +206,9 @@ function newsroom_pill_style(array $signal): string
             </article>
         <?php endforeach; ?>
     </section>
+    <?php endif; ?>
 
+    <?php if ($recentRecaps): ?>
     <h2 class="section-heading">Recent Recaps</h2>
     <section class="story-masonry story-masonry--tight">
         <?php foreach ($recentRecaps as $story): ?>
@@ -216,11 +222,12 @@ function newsroom_pill_style(array $signal): string
             </article>
         <?php endforeach; ?>
     </section>
+    <?php endif; ?>
 
+    <?php if ($secondaryStories): ?>
     <h2 class="section-heading">More Meeting Coverage</h2>
     <p class="section-intro">Recent automated coverage drawn from Wareham agendas, minutes, and other town meeting records.</p>
     <section class="story-masonry">
-        <?php if ($secondaryStories): ?>
             <?php foreach ($secondaryStories as $story): ?>
                 <article class="story-tease">
                     <h3><a href="<?= htmlspecialchars(newsroom_story_url($story)) ?>"><?= htmlspecialchars($story['headline']) ?></a></h3>
@@ -232,14 +239,9 @@ function newsroom_pill_style(array $signal): string
                     <p><?= htmlspecialchars((string) ($story['meta']['summary_text'] ?? $story['summary'] ?? $story['dek'] ?? '')) ?></p>
                 </article>
             <?php endforeach; ?>
-        <?php else: ?>
-            <article class="story-tease">
-                <div class="story-card__meta">Status</div>
-                <h3>Initial site scaffold</h3>
-                <p>The public site is connected to the database schema and ready for published stories and official meeting listings.</p>
-            </article>
-        <?php endif; ?>
+
     </section>
+    <?php endif; ?>
 
     <h2 class="section-heading">Around Town</h2>
     <p class="section-intro">Notable public-calendar events and community listings that may be useful, timely, or broadly interesting.</p>

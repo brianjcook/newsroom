@@ -1510,6 +1510,22 @@ function newsroom_verified_event_copy(array $row, string $description): ?array
             'summary' => 'The Wareham Fire District Prudential Committee meets Wednesday, December 16, at 6 p.m. at 2550 Cranberry Highway.',
             'details' => 'The amended agenda includes a report from Fire Chief John Kelley, discussion of committee policies, a vote on bills and purchase orders, and public comment. The committee plans to end the evening in executive session.',
         ],
+        '2102' => [
+            'start' => '2026-12-21 17:30:00',
+            'source_title' => 'Board of Water Commissioners Meeting Agenda 12-21-2026',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'Water commissioners to review draft budget and drinking-water report',
+            'summary' => 'Wareham’s Board of Water Commissioners will review its draft budget and draft Consumer Confidence Report on Monday, December 21, at 5:30 p.m. at the Water Department office, 2550 Cranberry Highway.',
+            'details' => 'The agenda lists a proposal to rescind an Aaxiom Concrete Sawing purchase order and a John Hoadley & Sons order for meter pits. The board will also take public comments.',
+        ],
+        '2073' => [
+            'start' => '2027-01-01 11:00:00',
+            'source_title' => 'Onset Bay Polar Plunge',
+            'digest' => '31f81c8c73cc35520677c2bf3b213d698e9b93dde54bea07affb53bedc114198',
+            'title' => 'Onset Bay Polar Plunge starts at noon on New Year’s Day',
+            'summary' => 'Check-in for the Onset Bay Polar Plunge opens at 11 a.m. Friday, January 1, at the Onset Bay Center, 186 Onset Avenue. Participants enter the water at noon.',
+            'details' => 'The Onset Bay Center and Onset Bay Association are hosting the event, which runs until 1 p.m. Registration is open to individuals and groups. Fundraising is optional.',
+        ],
         '2101' => [
             'start' => '2026-12-19 13:00:00',
             'source_title' => '12 annual Christmas Dinner for the Seniors Veterans and those in need',
