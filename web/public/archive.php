@@ -111,7 +111,7 @@ $options = newsroom_archive_filter_options();
                         <?php if (($item['entity_type'] ?? '') === 'community_event' && !empty($item['event_tier']['label'])): ?>
                             <span class="story-card__meta"><?= htmlspecialchars((string) $item['event_tier']['label']) ?></span>
                         <?php endif; ?>
-                        <span class="story-card__meta"><?= htmlspecialchars(date('F j, Y g:i A', strtotime((string) $item['occurs_at']))) ?></span>
+                        <span class="story-card__meta"><?= htmlspecialchars(newsroom_event_date_label($item, 'F j, Y')) ?></span>
                     </div>
                     <h3><a href="<?= htmlspecialchars((string) $item['public_url']) ?>"><?= htmlspecialchars((string) $item['title']) ?></a></h3>
                     <p class="archive-result__byline">By <?= htmlspecialchars((string) $item['byline']['name']) ?><?php if (!empty($item['byline']['title'])): ?> <span><?= htmlspecialchars((string) $item['byline']['title']) ?></span><?php endif; ?></p>

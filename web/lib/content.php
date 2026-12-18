@@ -1510,13 +1510,36 @@ function newsroom_verified_event_copy(array $row, string $description): ?array
             'summary' => 'The Wareham Fire District Prudential Committee meets Wednesday, December 16, at 6 p.m. at 2550 Cranberry Highway.',
             'details' => 'The amended agenda includes a report from Fire Chief John Kelley, discussion of committee policies, a vote on bills and purchase orders, and public comment. The committee plans to end the evening in executive session.',
         ],
+        '637' => [
+            'start' => '2026-12-25 00:00:00',
+            'source_title' => 'Christmas Day',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'Wareham town offices to close for Christmas Eve and Christmas Day',
+            'summary' => 'Town Hall will close Wednesday, December 23. All Wareham town offices will close Thursday, December 24, and Friday, December 25.',
+            'details' => 'The town’s holiday notice also lists a Town Hall closure on December 31 and an all-office closure on New Year’s Day.',
+            'location' => '',
+            'public_source' => 'https://www.wareham.gov/AlertCenter.aspx?AID=Holiday-Office-Hours-168',
+            'all_day' => true,
+        ],
+        '632' => [
+            'start' => '2027-01-01 00:00:00',
+            'source_title' => 'New Year\'s Day',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'Wareham town offices to close for New Year’s Day',
+            'summary' => 'Wareham Town Hall will close Thursday, December 31. All town offices will close Friday, January 1, 2027.',
+            'details' => 'The town lists New Year’s Day as an all-day holiday.',
+            'location' => '',
+            'public_source' => 'https://www.wareham.gov/AlertCenter.aspx?AID=Holiday-Office-Hours-168',
+            'all_day' => true,
+        ],
         '2102' => [
             'start' => '2026-12-21 17:30:00',
-            'source_title' => 'Board of Water Commissioners Meeting Agenda 12-21-2026',
+            'source_title' => '***Revised*** Board of Water Commissioners Meeting Agenda 12-21-2026',
+            'public_source' => 'https://www.wareham.gov/DocumentCenter/View/9511',
             'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
             'title' => 'Water commissioners to review draft budget and drinking-water report',
             'summary' => 'Wareham’s Board of Water Commissioners will review its draft budget and draft Consumer Confidence Report on Monday, December 21, at 5:30 p.m. at the Water Department office, 2550 Cranberry Highway.',
-            'details' => 'The agenda lists a proposal to rescind an Aaxiom Concrete Sawing purchase order and a John Hoadley & Sons order for meter pits. The board will also take public comments.',
+            'details' => 'The agenda lists a proposal to rescind an Aaxiom Concrete Sawing purchase order and a John Hoadley & Sons order for meter pits. The revised agenda lists the next meetings for Monday, January 4, and Tuesday, January 19, 2027, both at 5:30 p.m.',
         ],
         '2073' => [
             'start' => '2027-01-01 11:00:00',
@@ -1703,7 +1726,8 @@ function newsroom_community_event_presenter(array $row): array
         'ends_at' => isset($edition['corrected_start']) ? '' : (string) ($row['ends_at'] ?? ''),
         'location_name' => $locationName,
         'location_map_url' => $meetUrl === null ? newsroom_google_maps_url($locationName) : null,
-        'source_url' => (string) $row['source_url'],
+        'source_url' => $edition['public_source'] ?? (string) $row['source_url'],
+        'all_day' => !empty($edition['all_day']),
         'source_category' => (string) ($row['source_category'] ?? ''),
         'source_type' => $sourceType,
         'body_name' => newsroom_public_body_name($bodyName),
@@ -1742,6 +1766,16 @@ function newsroom_community_event_story_meta(array $event): array
         $parts[] = (string) $event['source_category'];
     }
     return $parts;
+}
+
+function newsroom_event_date_label(array $event, string $dateFormat = 'F j, Y'): string
+{
+    $timestamp = strtotime((string) ($event['starts_at'] ?? $event['occurs_at'] ?? ''));
+    if ($timestamp === false) {
+        return '';
+    }
+    $time = !empty($event['all_day']) ? 'All day' : date('g:i A', $timestamp);
+    return $dateFormat === '' ? $time : date($dateFormat, $timestamp) . ' ' . $time;
 }
 
 function newsroom_community_event_summary(array $event): string
@@ -3933,6 +3967,7 @@ function newsroom_archive_results(array $filters = [], int $limit = 100): array
             ];
             [$row['summary_text']] = newsroom_corrected_event_description($source, $row['summary_text']);
             $edition = newsroom_verified_event_copy($source, $row['summary_text']);
+            $row['all_day'] = !empty($edition['all_day']);
             $row['occurs_at'] = $edition['corrected_start'] ?? $row['occurs_at'];
             $row['title'] = $edition['title'] ?? $row['title'];
             $row['summary_text'] = $edition['summary'] ?? $row['summary_text'];

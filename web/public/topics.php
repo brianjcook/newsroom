@@ -138,7 +138,7 @@ http_response_code($indexMode || $topic ? 200 : 404);
                                 <span class="signal-pill"><?= htmlspecialchars((string) ($event['label'] ?? 'Community Event')) ?></span>
                             </div>
                             <strong><a href="<?= htmlspecialchars((string) $event['local_url']) ?>"><?= htmlspecialchars((string) $event['title']) ?></a></strong>
-                            <p class="event-item__datetime"><?= htmlspecialchars(date('M. j, Y g:i A', strtotime((string) $event['starts_at']))) ?></p>
+                            <p class="event-item__datetime"><?= htmlspecialchars(newsroom_event_date_label($event, 'M. j, Y')) ?></p>
                             <?php if (!empty($event['location_name'])): ?>
                                 <p><?= htmlspecialchars((string) $event['location_name']) ?></p>
                             <?php endif; ?>

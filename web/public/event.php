@@ -74,7 +74,7 @@ http_response_code($event ? 200 : 404);
         <article class="story-body">
             <?php if ($event): ?>
                 <div class="eyebrow">Community Event</div>
-                <div class="story-filed-meta"><?= htmlspecialchars(date('F j, Y g:i A', strtotime((string) $event['starts_at']))) ?></div>
+                <div class="story-filed-meta"><?= htmlspecialchars(newsroom_event_date_label($event, 'F j, Y')) ?></div>
                 <h2 class="story-headline"><?= htmlspecialchars($event['title']) ?></h2>
                 <div class="story-byline">By <?= htmlspecialchars((string) ($event['byline']['name'] ?? 'Wareham Times News Desk')) ?><?php if (!empty($event['byline']['title'])): ?> <span><?= htmlspecialchars((string) $event['byline']['title']) ?></span><?php endif; ?></div>
                 <div class="story-meta-row story-meta-row--story">
@@ -92,7 +92,7 @@ http_response_code($event ? 200 : 404);
                 <div class="story-information">
                     <div class="story-information__row">
                         <span class="story-information__label"><?= !empty($event['cancelled']) ? 'Originally scheduled' : 'Date &amp; Time' ?></span>
-                        <span class="story-information__value"><?= htmlspecialchars(date('F j, Y g:i A', strtotime((string) $event['starts_at']))) ?></span>
+                        <span class="story-information__value"><?= htmlspecialchars(newsroom_event_date_label($event, 'F j, Y')) ?></span>
                     </div>
                     <?php if (!empty($event['location_name'])): ?>
                         <div class="story-information__row">

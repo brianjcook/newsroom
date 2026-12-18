@@ -169,7 +169,7 @@ function newsroom_pill_style(array $signal): string
                             <div class="story-meta-row story-meta-row--compact">
                                 <span class="signal-pill" style="<?= htmlspecialchars(newsroom_pill_style($event['body_signal'])) ?>"><?= htmlspecialchars($event['body_name']) ?></span>
                             </div>
-                            <p class="event-item__datetime"><?= htmlspecialchars(date('M. j, Y g:i A', strtotime((string) $event['starts_at']))) ?></p>
+                            <p class="event-item__datetime"><?= htmlspecialchars(newsroom_event_date_label($event, 'M. j, Y')) ?></p>
                             <?php if (!empty($event['location_name'])): ?>
                                 <p><?= htmlspecialchars((string) $event['location_name']) ?></p>
                             <?php endif; ?>
@@ -254,7 +254,7 @@ function newsroom_pill_style(array $signal): string
                 <div class="story-meta-row">
                     <span class="signal-pill"><?= htmlspecialchars((string) $spotlightEvent['event_tier']['label']) ?></span>
                     <span class="signal-pill" style="<?= htmlspecialchars(newsroom_pill_style($spotlightEvent['body_signal'])) ?>"><?= htmlspecialchars($spotlightEvent['source_type'] === 'community_event' ? 'Community Event' : ucwords(str_replace('_', ' ', $spotlightEvent['source_type']))) ?></span>
-                    <span class="story-meta-row__date"><?= htmlspecialchars(date('F j, Y g:i A', strtotime((string) $spotlightEvent['starts_at']))) ?></span>
+                    <span class="story-meta-row__date"><?= htmlspecialchars(newsroom_event_date_label($spotlightEvent, 'F j, Y')) ?></span>
                 </div>
                 <p class="lead-story__summary"><?= htmlspecialchars((string) newsroom_community_event_summary($spotlightEvent)) ?></p>
             </article>
@@ -266,7 +266,7 @@ function newsroom_pill_style(array $signal): string
                         <h3><a href="<?= htmlspecialchars($event['local_url']) ?>"><?= htmlspecialchars($event['title']) ?></a></h3>
                         <div class="story-meta-row story-meta-row--compact">
                             <span class="signal-pill"><?= htmlspecialchars((string) $event['label']) ?></span>
-                            <span class="story-card__meta"><?= htmlspecialchars(date('M. j, Y g:i A', strtotime((string) $event['starts_at']))) ?></span>
+                            <span class="story-card__meta"><?= htmlspecialchars(newsroom_event_date_label($event, 'M. j, Y')) ?></span>
                         </div>
                         <p><?= htmlspecialchars((string) newsroom_truncate_text((string) ($event['description'] ?? ''), 180)) ?></p>
                     </article>

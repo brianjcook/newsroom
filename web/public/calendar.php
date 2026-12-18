@@ -79,7 +79,7 @@ function newsroom_pill_style(array $signal): string
                         <div class="story-meta-row story-meta-row--compact">
                             <span class="signal-pill"><?= htmlspecialchars((string) ($event['label'] ?? 'Preview')) ?></span>
                             <span class="signal-pill" style="<?= htmlspecialchars(newsroom_pill_style($event['body_signal'])) ?>"><?= htmlspecialchars($event['body_name']) ?></span>
-                            <span class="story-card__meta"><?= htmlspecialchars(date('g:i A', strtotime((string) $event['starts_at']))) ?></span>
+                            <span class="story-card__meta"><?= htmlspecialchars(newsroom_event_date_label($event, '')) ?></span>
                         </div>
                         <h3>
                             <?php if (!empty($event['local_url'])): ?>
@@ -88,7 +88,7 @@ function newsroom_pill_style(array $signal): string
                                 <?= htmlspecialchars((string) $event['title']) ?>
                             <?php endif; ?>
                         </h3>
-                        <p><?= htmlspecialchars(date('l, F j, Y g:i A', strtotime((string) $event['starts_at']))) ?></p>
+                        <p><?= htmlspecialchars(newsroom_event_date_label($event, 'l, F j, Y')) ?></p>
                         <?php if (!empty($event['location_name'])): ?>
                             <p>
                                 <?php if (!empty($event['location_map_url'])): ?>
@@ -138,7 +138,7 @@ function newsroom_pill_style(array $signal): string
                         <div class="story-meta-row story-meta-row--compact">
                             <span class="signal-pill"><?= htmlspecialchars((string) ($event['label'] ?? 'Community Event')) ?></span>
                             <span class="signal-pill" style="<?= htmlspecialchars(newsroom_pill_style($event['body_signal'])) ?>"><?= htmlspecialchars($event['source_type'] === 'community_event' ? 'Community Event' : ucwords(str_replace('_', ' ', $event['source_type']))) ?></span>
-                            <span class="story-card__meta"><?= htmlspecialchars(date('g:i A', strtotime((string) $event['starts_at']))) ?></span>
+                            <span class="story-card__meta"><?= htmlspecialchars(newsroom_event_date_label($event, '')) ?></span>
                         </div>
                         <h3>
                             <?php if (!empty($event['local_url'])): ?>
@@ -147,7 +147,7 @@ function newsroom_pill_style(array $signal): string
                                 <?= htmlspecialchars((string) $event['title']) ?>
                             <?php endif; ?>
                         </h3>
-                        <p><?= htmlspecialchars(date('l, F j, Y g:i A', strtotime((string) $event['starts_at']))) ?></p>
+                        <p><?= htmlspecialchars(newsroom_event_date_label($event, 'l, F j, Y')) ?></p>
                         <?php if (!empty($event['location_name'])): ?>
                             <p><?= htmlspecialchars((string) $event['location_name']) ?></p>
                         <?php endif; ?>

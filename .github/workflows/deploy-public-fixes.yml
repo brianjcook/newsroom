@@ -119,6 +119,10 @@ jobs:
           put -O web/public web/public/status.php
           put -O . web/public/event.php
           put -O web/public web/public/event.php
+          put -O . web/public/archive.php
+          put -O web/public web/public/archive.php
+          put -O . web/public/topics.php
+          put -O web/public web/public/topics.php
           put -O . web/public/calendar.php
           put -O web/public web/public/calendar.php
           put -O assets web/public/assets/styles.css
