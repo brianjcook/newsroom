@@ -1561,9 +1561,10 @@ function newsroom_verified_event_copy(array $row, string $description): ?array
             'start' => '2026-12-17 18:00:00',
             'source_title' => 'School Committee Executive Session and Meeting Agenda 12-17-2026',
             'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-            'title' => 'School Committee to hear fiscal 2028 budget presentation',
-            'summary' => 'The School Committee’s public meeting begins Thursday, December 17, at 6:30 p.m. in Room 520 at 48 Marion Road. The fiscal 2028 budget presentation is scheduled for 7:05 p.m.',
-            'details' => 'A closed session is scheduled for 6 p.m. The public agenda includes a middle school principal’s report, public participation at 6:45 p.m. and a vote on a proposed high school pilot club.',
+            'title' => 'Wareham schools outline $42.94 million budget to maintain current services',
+            'summary' => 'Wareham Public Schools estimates it would cost $42.94 million to maintain staffing and services in fiscal 2028, up 4.04% from the approved fiscal 2027 budget. The district’s December 17 meeting packet lists a public budget hearing for January 7, 2027.',
+            'details' => 'The district expects about $4.10 million in offsets, including grants and special education reimbursements, down from $4.64 million. That leaves $38.84 million to be covered by the town appropriation, an increase of $2.21 million, or 6.02%. The preliminary figures include existing contractual obligations. Additional raises for three employee bargaining units are still subject to negotiation.',
+            'public_source' => 'https://drive.google.com/file/d/1hOdDD3KBe-pseQijXO9x_gT72iibSvHx/view',
         ],
         '2093' => [
             'start' => '2026-12-16 18:00:00',
