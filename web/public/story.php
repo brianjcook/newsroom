@@ -142,7 +142,7 @@ http_response_code($story ? 200 : 404);
                             <span class="story-information__value"><a href="<?= htmlspecialchars((string) $story['meta']['minutes_url']) ?>" target="_blank" rel="noopener noreferrer">View posted minutes</a></span>
                         </div>
                     <?php endif; ?>
-                    <?php if (!empty($story['meta']['summary_text'])): ?>
+                    <?php if (!empty($story['meta']['summary_text']) && trim((string) $story['meta']['summary_text']) !== trim((string) ($story['dek'] ?? ''))): ?>
                         <div class="story-information__row">
                             <span class="story-information__label">Summary</span>
                             <span class="story-information__value"><?= htmlspecialchars((string) $story['meta']['summary_text']) ?></span>
