@@ -1123,6 +1123,8 @@ function newsroom_event_presenter(array $row): array
         }
     }
     $previewByAgenda = [
+        'agenda:952:2146' => 'school-committee-to-hear-1-call-the-joint-public-hearing-to-order',
+        'agenda:950:2144' => 'council-on-aging-to-discuss-friends-of-coa-report-2027-01-07',
         'agenda:944:2138' => 'wareham-veterans-council-to-discuss-november-23-2026-next-meeting-date-jan-11-202-7-future-meetings-second-monday-of-month-attested',
         'agenda:938:2131' => 'cultural-council-to-review-continue-process-of-voting-due-to-not-being-able-to-complete-in-previous-meeting-council-to-review-deliberate-and-vot',
         'agenda:939:2132' => 'planning-board-to-review-5-tow-road-r-j-motto-inc-requesting-to-construct-50-x100-structure-with-4-contractor-bays-and-associated-parking-lot-site-plan',
@@ -1180,6 +1182,24 @@ function newsroom_verified_preview_correction(string $slug): ?array
 {
     $communitySlug = 'community-events-committee-to-discuss-matt-stanton-s-wareham-veterans-day-organization-inc-veterans-day-parade-5-000-00';
     $verified = [
+        'school-committee-to-hear-1-call-the-joint-public-hearing-to-order' => [
+            'date' => '2027-01-07',
+            'source' => 'agenda:952:2146',
+            'original' => 'School Committee to Hear 1. Call the Joint Public Hearing to Order',
+            'headline' => 'Wareham sets January 7 public hearing on the fiscal 2028 school budget',
+            'summary' => 'The School Committee, Select Board and Finance Committee will meet Thursday, January 7, in Room 520 of the Multi-Service Center, 48 Marion Road. The joint meeting starts at 6:30 p.m., with the school budget hearing scheduled for 6:35.',
+            'details' => 'Residents can comment on the proposed fiscal 2028 school budget at the joint hearing. The posted agenda schedules the hearing after roll call and the pledge of allegiance.',
+            'next_step' => 'The budget hearing is scheduled for 6:35 p.m.',
+        ],
+        'council-on-aging-to-discuss-friends-of-coa-report-2027-01-07' => [
+            'date' => '2027-01-07',
+            'source' => 'agenda:950:2144',
+            'original' => 'Council on Aging to Discuss FRIENDS Of COA REPORT',
+            'headline' => 'Council on Aging to discuss veterans parking and board recruitment',
+            'summary' => 'The Council on Aging board will meet Thursday, January 7, at 10 a.m. in Room 520 of the Multi-Service Center, 48 Marion Road. Veterans parking and recruitment of associate board members are on the agenda.',
+            'details' => 'Residents may speak for up to two minutes about matters outside the posted agenda. The board will also consider minutes from earlier meetings and hear reports from the chair, the director and the Friends of the Council on Aging.',
+            'next_step' => 'The board lists veterans parking under old business and associate member recruitment under new business.',
+        ],
         'wareham-veterans-council-to-discuss-november-23-2026-next-meeting-date-jan-11-202-7-future-meetings-second-monday-of-month-attested' => [
             'date' => '2027-01-04',
             'source' => 'agenda:944:2138',
@@ -1432,6 +1452,24 @@ function newsroom_upper_cape_venue_correction(array $row): ?array
 function newsroom_verified_event_copy(array $row, string $description): ?array
 {
     $editions = [
+        '2104' => [
+            'start' => '2027-01-07 18:30:00',
+            'source_title' => 'School Committee Meeting and Joint Public Hearing Agenda 01/07/2027',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'Wareham sets January 7 public hearing on the fiscal 2028 school budget',
+            'summary' => 'The School Committee, Select Board and Finance Committee will meet Thursday, January 7, in Room 520 of the Multi-Service Center, 48 Marion Road. The joint meeting starts at 6:30 p.m., with the school budget hearing scheduled for 6:35.',
+            'details' => 'Residents can comment on the proposed fiscal 2028 school budget at the joint hearing. The posted agenda schedules the hearing after roll call and the pledge of allegiance.',
+            'public_source' => 'https://www.wareham.gov/DocumentCenter/View/9522',
+        ],
+        '2103' => [
+            'start' => '2027-01-07 10:00:00',
+            'source_title' => 'Council on Aging Board Meeting Agenda 01-07-2027',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'Council on Aging to discuss veterans parking and board recruitment',
+            'summary' => 'The Council on Aging board will meet Thursday, January 7, at 10 a.m. in Room 520 of the Multi-Service Center, 48 Marion Road. Veterans parking and recruitment of associate board members are on the agenda.',
+            'details' => 'Residents may speak for up to two minutes about matters outside the posted agenda. The board will also consider minutes from earlier meetings and hear reports from the chair, the director and the Friends of the Council on Aging.',
+            'public_source' => 'https://www.wareham.gov/DocumentCenter/View/9521',
+        ],
         '2076' => [
             'start' => '2026-12-12 09:00:00',
             'source_title' => "St. Margaret's Christmas Fair",
@@ -1537,8 +1575,8 @@ function newsroom_verified_event_copy(array $row, string $description): ?array
             'source_title' => '***Revised*** Board of Water Commissioners Meeting Agenda 12-21-2026',
             'public_source' => 'https://www.wareham.gov/DocumentCenter/View/9511',
             'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-            'title' => 'Water commissioners to review draft budget and drinking-water report',
-            'summary' => 'Wareham’s Board of Water Commissioners will review its draft budget and draft Consumer Confidence Report on Monday, December 21, at 5:30 p.m. at the Water Department office, 2550 Cranberry Highway.',
+            'title' => 'Draft budget and drinking-water report on December 21 water board agenda',
+            'summary' => 'The December 21 agenda listed the water commissioners’ draft budget and draft Consumer Confidence Report for review. The meeting was scheduled for 5:30 p.m. at the Water Department office, 2550 Cranberry Highway.',
             'details' => 'The agenda lists a proposal to rescind an Aaxiom Concrete Sawing purchase order and a John Hoadley & Sons order for meter pits. The revised agenda lists the next meetings for Monday, January 4, and Tuesday, January 19, 2027, both at 5:30 p.m.',
         ],
         '2073' => [
