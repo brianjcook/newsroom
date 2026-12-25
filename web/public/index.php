@@ -23,15 +23,22 @@ $opinionItems = newsroom_opinion_items(3);
 $sponsorStrip = newsroom_active_ads('homepage-sponsor-strip', 1)[0] ?? null;
 $railAd = newsroom_active_ads('homepage-rail', 1)[0] ?? null;
 $workerStatus = newsroom_latest_run_status();
+function newsroom_homepage_refresh_time(?string $timestamp): ?string
+{
+    if (empty($timestamp)) {
+        return null;
+    }
+    $time = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $timestamp, new DateTimeZone('UTC'));
+    return $time ? $time->setTimezone(new DateTimeZone('America/New_York'))->format('F j, Y g:i A T') : null;
+}
+
 $refreshTime = null;
+$lastCompletedTime = newsroom_homepage_refresh_time($workerStatus['last_completed_at'] ?? null);
 $refreshLabel = 'Source check started';
 if ($workerStatus) {
     $finished = !empty($workerStatus['finished_at']);
     $timestamp = $finished ? $workerStatus['finished_at'] : ($workerStatus['started_at'] ?? '');
-    $utcTime = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $timestamp, new DateTimeZone('UTC'));
-    if ($utcTime !== false) {
-        $refreshTime = $utcTime->setTimezone(new DateTimeZone('America/New_York'))->format('F j, Y g:i A T');
-    }
+    $refreshTime = newsroom_homepage_refresh_time($timestamp);
     if ($workerStatus['health_label'] === 'Overdue') {
         $refreshLabel = 'Source check overdue. Last start';
     }
@@ -333,6 +340,9 @@ function newsroom_pill_style(array $signal): string
     <?php if ($refreshTime !== null): ?>
         <footer class="site-footer">
             <span><?= htmlspecialchars($refreshLabel . ' ' . $refreshTime) ?></span>
+            <?php if ($lastCompletedTime !== null): ?>
+                <span>Last completed source check <?= htmlspecialchars($lastCompletedTime) ?></span>
+            <?php endif; ?>
         </footer>
     <?php endif; ?>
 </div>

@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 $refreshes = 0;
 function newsroom_db_available(): bool { return true; }
-function newsroom_db_read(string $sql, array $parameters): array { return $GLOBALS['runRows'] ?? []; }
+function newsroom_db_read(string $sql, array $parameters): array {
+    if (strpos($sql, 'MAX(finished_at)') !== false) {
+        return [['last_completed_at' => '2026-12-24 17:00:00']];
+    }
+    return $GLOBALS['runRows'] ?? [];
+}
 function newsroom_publication_visibility_sql(string $alias): string { return '1 = 1'; }
 function newsroom_publication_meeting_visibility_sql(string $alias): string { return '1 = 1'; }
 function newsroom_story_is_homepage_eligible(array $row): bool { return true; }
@@ -38,6 +43,10 @@ foreach ([
     $time = gmdate('Y-m-d H:i:s', time() - $age);
     $runRows = [['started_at' => $time, 'finished_at' => $status === 'running' ? null : $time, 'run_status' => $status]];
     $result = newsroom_latest_run_status();
+    $expectedCompletion = $status === 'completed' ? null : '2026-12-24 17:00:00';
+    if (($result['last_completed_at'] ?? null) !== $expectedCompletion) {
+        throw new RuntimeException('Incorrect previous completion for ' . $status);
+    }
     if ($result['health_label'] !== $label || $result['is_stale'] !== $warning) {
         throw new RuntimeException('Incorrect worker health for ' . $status . ' at age ' . $age);
     }

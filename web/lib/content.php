@@ -5087,6 +5087,14 @@ function newsroom_latest_run_status(): ?array
         return null;
     }
 
+    if ($row['run_status'] !== 'completed' || empty($row['finished_at'])) {
+        $completed = newsroom_db_read(
+            "SELECT MAX(finished_at) AS last_completed_at FROM generation_runs WHERE run_status = 'completed'",
+            []
+        );
+        $row['last_completed_at'] = $completed[0]['last_completed_at'] ?? null;
+    }
+
     $status = strtolower(trim((string) $row['run_status']));
     $timestamp = $row['finished_at'] ?: $row['started_at'];
     $stamp = $timestamp ? strtotime($timestamp . ' UTC') : false;
