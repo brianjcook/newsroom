@@ -99,14 +99,12 @@ function newsroom_pill_style(array $signal): string
         <a href="/archive">Archive</a>
     </nav>
 
-    <?php if ((new DateTimeImmutable('now', new DateTimeZone('America/New_York')))->format('Y-m-d') <= '2026-12-26'): ?>
-        <section class="rail-story" id="shellfishing-notice" aria-labelledby="shellfishing-heading">
-            <h2 id="shellfishing-heading">Wareham announces noon shellfishing closure for Christmas Eve</h2>
-            <p>Wareham announced a shellfishing closure beginning at noon Thursday, December 24. The Massachusetts Division of Marine Fisheries ordered the statewide closure ahead of forecast high winds, coastal flooding and heavy rain. Its order lists exceptions for conch and scallop adductor muscle.</p>
-            <p>The division plans to assess storm impacts December 26. Reopening requires a separate state notice.</p>
-            <p><a href="https://www.wareham.gov/AlertCenter.aspx?AID=Shellfishing-closed-effective-12242026-182">Wareham notice</a> · <a href="https://www.mass.gov/doc/122326-statewide-shellfish-closure-due-to-weather/download">State closure order</a> · <a href="https://www.mass.gov/lists/emergency-shellfish-closure-and-opening-notices">State reopening notices</a></p>
-        </section>
-    <?php endif; ?>
+    <section class="rail-story" id="shellfishing-notice" aria-labelledby="shellfishing-heading">
+        <h2 id="shellfishing-heading">Wareham shellfishing closure: no reopening notice as of Saturday morning</h2>
+        <p>Wareham announced a shellfishing closure beginning at noon Thursday, December 24. The Massachusetts Division of Marine Fisheries ordered the statewide closure ahead of forecast high winds, coastal flooding and heavy rain. Its order lists exceptions for conch and scallop adductor muscle.</p>
+        <p>At 8:13 a.m. Saturday, December 26, Wareham still listed the closure, and the state had posted no reopening notice for Wareham following the storm. The state scheduled an assessment for December 26 and requires a separate notice to reopen affected waters. Check the state notices below for changes after this update.</p>
+        <p><a href="https://www.wareham.gov/AlertCenter.aspx?AID=Shellfishing-closed-effective-12242026-182">Wareham notice</a> · <a href="https://www.mass.gov/doc/122326-statewide-shellfish-closure-due-to-weather/download">State closure order</a> · <a href="https://www.mass.gov/lists/emergency-shellfish-closure-and-opening-notices">State reopening notices</a></p>
+    </section>
 
     <?php if ($sponsorStrip): ?>
         <section class="ad-unit ad-unit--strip">
