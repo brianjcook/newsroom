@@ -100,9 +100,9 @@ function newsroom_pill_style(array $signal): string
     </nav>
 
     <section class="rail-story" id="shellfishing-notice" aria-labelledby="shellfishing-heading">
-        <h2 id="shellfishing-heading">Wareham shellfishing closure: no reopening notice as of Saturday morning</h2>
+        <h2 id="shellfishing-heading">Wareham awaits state notice on shellfishing reopening</h2>
         <p>Wareham announced a shellfishing closure beginning at noon Thursday, December 24. The Massachusetts Division of Marine Fisheries ordered the statewide closure ahead of forecast high winds, coastal flooding and heavy rain. Its order lists exceptions for conch and scallop adductor muscle.</p>
-        <p>At 8:13 a.m. Saturday, December 26, Wareham still listed the closure, and the state had posted no reopening notice for Wareham following the storm. The state scheduled an assessment for December 26 and requires a separate notice to reopen affected waters. Check the state notices below for changes after this update.</p>
+        <p>As of 8:22 a.m. Sunday, December 27, the town still listed the closure. The state had scheduled a Saturday assessment, but its public notices showed no subsequent reopening for Wareham. The partial Buzzards Bay reopening dated December 23 preceded the statewide storm closure. Check the state’s reopening notices below for later changes.</p>
         <p><a href="https://www.wareham.gov/AlertCenter.aspx?AID=Shellfishing-closed-effective-12242026-182">Wareham notice</a> · <a href="https://www.mass.gov/doc/122326-statewide-shellfish-closure-due-to-weather/download">State closure order</a> · <a href="https://www.mass.gov/lists/emergency-shellfish-closure-and-opening-notices">State reopening notices</a></p>
     </section>
 
