@@ -1452,6 +1452,34 @@ function newsroom_upper_cape_venue_correction(array $row): ?array
 function newsroom_verified_event_copy(array $row, string $description): ?array
 {
     $editions = [
+        '2105' => [
+            'start' => '2026-12-30 10:00:00',
+            'source_title' => 'Wareham Fire District Board of Engineers Meeting Agenda 12-30-2026',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'Fire district board to discuss stipend for call firefighters and EMTs',
+            'summary' => 'The Wareham Fire District Board of Engineers will discuss a stipend for call firefighters and EMTs at 10 a.m. Wednesday, December 30, at 273 Main Street.',
+            'details' => 'The agenda gives no proposed dollar amount. The board also plans to review minutes and hear member reports.',
+            'public_source' => 'https://www.wareham.gov/DocumentCenter/View/9530',
+        ],
+        '2106' => [
+            'start' => '2027-01-07 17:00:00',
+            'source_title' => 'Wareham Middle School Council Meeting Agenda 1-7-2027',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'Middle School Council to review attendance and the fiscal 2028 budget',
+            'summary' => 'The Wareham Middle School Council meets Thursday, January 7, at 5 p.m. on Google Meet. The agenda includes enrollment, student attendance, midyear discipline data and a fiscal 2028 budget update.',
+            'details' => 'The council will also discuss family communication and a fourth-grade tour of the middle school. The agenda lists March 4 as the next council meeting.',
+            'public_source' => 'https://www.wareham.gov/DocumentCenter/View/9531',
+            'meet_url' => 'https://meet.google.com/ycu-xoqo-one',
+        ],
+        '2108' => [
+            'start' => '2026-12-30 14:00:00',
+            'source_title' => 'Board of Sewer Commissioners Meeting Agenda 12-30-2026',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'Wareham sewer commissioners meet December 30',
+            'summary' => 'The Board of Sewer Commissioners meets Wednesday, December 30, at 2 p.m. in Room 520 of the Multi-Service Center, 48 Marion Road.',
+            'details' => 'WCTV will broadcast the meeting live on Comcast channel 26 and Verizon channel 29. The board lists its next meeting and workshop for January 14 at 2 p.m. in the same room.',
+            'public_source' => 'https://www.wareham.gov/DocumentCenter/View/9533',
+        ],
         '2104' => [
             'start' => '2027-01-07 18:30:00',
             'source_title' => 'School Committee Meeting and Joint Public Hearing Agenda 01/07/2027',
