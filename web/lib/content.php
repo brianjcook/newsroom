@@ -1452,6 +1452,13 @@ function newsroom_upper_cape_venue_correction(array $row): ?array
 function newsroom_verified_event_copy(array $row, string $description): ?array
 {
     $editions = [
+        '2109' => [
+            'start' => '2026-12-29 10:00:00',
+            'digest' => '81ece826fc507f76c50d9e310c605f42462664e4026da664c6507c3f09d2cb13',
+            'title' => 'Library foundation listed two days of mini golf at Wareham Free Library',
+            'summary' => 'The Wareham Library Foundation scheduled an 18-hole mini golf course inside the library at 59 Marion Road for December 28 and 29. The foundation listed a donation of $5 per person per round.',
+            'details' => 'The posted hours were 5 to 7 p.m. Monday and 10 a.m. to 2 p.m. Tuesday. Families and businesses could sponsor a hole for $100 and design an obstacle.',
+        ],
         '2105' => [
             'start' => '2026-12-30 10:00:00',
             'source_title' => 'Wareham Fire District Board of Engineers Meeting Agenda 12-30-2026',
