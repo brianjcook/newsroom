@@ -205,6 +205,13 @@ function newsroom_pill_style(array $signal): string
         </aside>
     </section>
 
+    <section class="rail-story" id="bill-payment-change" aria-labelledby="bill-payment-heading">
+        <h2 id="bill-payment-heading">Wareham changes online bill payments January 1</h2>
+        <p>Wareham will switch from City Hall Systems to Point &amp; Pay on January 1, 2027, for real estate, personal property and excise taxes and for sewer and trash bills, according to a December 30 town notice.</p>
+        <p>Automatic bill notifications from City Hall Systems will stop. Residents who want to keep receiving them can register with Point &amp; Pay through the town website. The notice also gives an updated mailing address for tax payments sent through a bank’s bill-pay service.</p>
+        <p><a href="https://www.wareham.gov/DocumentCenter/View/9542">Read the town notice</a> · <a href="https://www.wareham.gov/484/Pay">Town payment page</a></p>
+    </section>
+
     <?php if ($priorityStories): ?>
     <h2 class="section-heading">Local Priorities</h2>
     <section class="story-masonry story-masonry--tight">
