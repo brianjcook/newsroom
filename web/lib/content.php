@@ -1123,6 +1123,7 @@ function newsroom_event_presenter(array $row): array
         }
     }
     $previewByAgenda = [
+        'agenda:954:2148' => 'conservation-commission-to-meet-and-consider-lanlois-15-eighth-ave-noi-203-the-proposed-work-consists-of-improvements-to-an-existing-single-family-dwelling',
         'agenda:952:2146' => 'school-committee-to-hear-1-call-the-joint-public-hearing-to-order',
         'agenda:950:2144' => 'council-on-aging-to-discuss-friends-of-coa-report-2027-01-07',
         'agenda:944:2138' => 'wareham-veterans-council-to-discuss-november-23-2026-next-meeting-date-jan-11-202-7-future-meetings-second-monday-of-month-attested',
@@ -1182,6 +1183,15 @@ function newsroom_verified_preview_correction(string $slug): ?array
 {
     $communitySlug = 'community-events-committee-to-discuss-matt-stanton-s-wareham-veterans-day-organization-inc-veterans-day-parade-5-000-00';
     $verified = [
+        'conservation-commission-to-meet-and-consider-lanlois-15-eighth-ave-noi-203-the-proposed-work-consists-of-improvements-to-an-existing-single-family-dwelling' => [
+            'date' => '2027-01-06',
+            'source' => 'agenda:954:2148',
+            'original' => 'Conservation Commission to Meet and Consider Lanlois, 15 Eighth Ave - NOI - 203 - The proposed work consists of improvements to an existing single - family dwelling',
+            'headline' => 'Conservation Commission to hear plans for Hamilton Beach and Cranberry Highway gas station',
+            'summary' => 'The January 6 agenda includes a continued hearing on adding sand at Hamilton Beach and a proposal for new drainage and a store expansion at 2889 Cranberry Highway.',
+            'details' => 'The Hamilton Beach Association proposes placing sand between Turner and Glen avenues. The gas station application calls for a 10-by-34-foot addition and a 2,000-gallon oil and grit separator. Other hearings cover a second-floor addition at 15 Eighth Avenue and a plunge pool at 4 Onset Avenue.',
+            'next_step' => 'The hearings begin Wednesday, January 6, at 6 p.m. in Room 520 of the Multi-Service Center, 48 Marion Road, and on Zoom.',
+        ],
         'school-committee-to-hear-1-call-the-joint-public-hearing-to-order' => [
             'date' => '2027-01-07',
             'source' => 'agenda:952:2146',
@@ -1452,6 +1462,46 @@ function newsroom_upper_cape_venue_correction(array $row): ?array
 function newsroom_verified_event_copy(array $row, string $description): ?array
 {
     $editions = [
+        '2110' => [
+            'start' => '2027-01-06 18:00:00',
+            'source_title' => 'Conservation Commission Notice of Public Hearing Meeting Agenda 1-6-2027',
+            'digest' => 'f969b0979c80e450c4c05e44a4e1fb7e27fcbcc33b56de52323140a4b37b61d6',
+            'title' => 'Conservation hearings scheduled for January 6',
+            'summary' => 'The January 6 agenda includes a continued hearing on adding sand at Hamilton Beach and a proposal for new drainage and a store expansion at 2889 Cranberry Highway.',
+            'details' => 'The hearings begin at 6 p.m. in Room 520 of the Multi-Service Center, 48 Marion Road. Remote attendees can use Zoom meeting ID 853 8740 2955 and passcode 042547.',
+            'public_source' => 'https://www.wareham.gov/DocumentCenter/View/9538',
+            'zoom_url' => 'https://us02web.zoom.us/j/85387402955?pwd=NzFNc0NsUzVvQ2JZa1N5cHVxUmZKUT09',
+            'location' => 'Multi-Service Center, Room 520, 48 Marion Road, Wareham, MA',
+        ],
+        '2111' => [
+            'start' => '2027-01-07 18:30:00',
+            'source_title' => 'Select Board Joint Meeting with School and Finance Committee Agenda 01-7-2027',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'Three boards to convene for January 7 school budget hearing',
+            'summary' => 'The Select Board, School Committee and Finance Committee meet at 6:30 p.m. Thursday, January 7, in Room 520 of the Multi-Service Center, 48 Marion Road.',
+            'details' => 'The School Committee schedules the public hearing on the fiscal 2028 school budget for 6:35 p.m.',
+            'public_source' => 'https://www.wareham.gov/DocumentCenter/View/9539',
+        ],
+        '2112' => [
+            'start' => '2027-01-04 17:30:00',
+            'source_title' => 'Wareham Board of Water Commissioners Meeting Agenda 01-04-2027',
+            'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'title' => 'Water commissioners to consider Glen Charlie tank inspection and cleaning',
+            'summary' => 'The water commissioners will consider a purchase order for inspection and interior cleaning of the Glen Charlie tank on Monday, January 4, at 5:30 p.m. at 2550 Cranberry Highway.',
+            'details' => 'The agenda also lists the quarterly hazard mitigation grant report and a request for a flooring quote for the Water Department office.',
+            'public_source' => 'https://www.wareham.gov/DocumentCenter/View/9541',
+        ],
+        '2113' => [
+            'start' => '2027-01-05 19:00:00',
+            'source_title' => 'Select Board Meeting Agenda 1-5-2027',
+            'digest' => 'e9f1ae401dc4c1715887138daf365bf39b2c3acea47139969e2d6a6006ded5f5',
+            'title' => 'Select Board to consider town meeting article on a data center moratorium',
+            'summary' => 'The Select Board will consider whether to put a data center moratorium before a spring or fall Town Meeting. The board meets Tuesday, January 5, at 7 p.m. in Room 520 of the Multi-Service Center, 48 Marion Road, and on Zoom.',
+            'details' => 'The agenda also lists a possible vote on the plastic bag ban and renewal of an agreement to use the Lakeville Animal Shelter.',
+            'public_source' => 'https://www.wareham.gov/DocumentCenter/View/9545',
+            'zoom_url' => 'https://us02web.zoom.us/j/83258925070?pwd=dzh3SmlzTzBLaG1teEJmakpZb2lsZz09',
+            'location' => 'Multi-Service Center, Room 520, 48 Marion Road, Wareham, MA',
+        ],
         '2109' => [
             'start' => '2026-12-29 10:00:00',
             'digest' => '81ece826fc507f76c50d9e310c605f42462664e4026da664c6507c3f09d2cb13',
@@ -1463,9 +1513,9 @@ function newsroom_verified_event_copy(array $row, string $description): ?array
             'start' => '2026-12-30 10:00:00',
             'source_title' => 'Wareham Fire District Board of Engineers Meeting Agenda 12-30-2026',
             'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-            'title' => 'Fire district board to discuss stipend for call firefighters and EMTs',
-            'summary' => 'The Wareham Fire District Board of Engineers will discuss a stipend for call firefighters and EMTs at 10 a.m. Wednesday, December 30, at 273 Main Street.',
-            'details' => 'The agenda gives no proposed dollar amount. The board also plans to review minutes and hear member reports.',
+            'title' => 'Call firefighter and EMT stipend on December 30 fire district agenda',
+            'summary' => 'The December 30 agenda listed a stipend for call firefighters and EMTs. The Wareham Fire District Board of Engineers scheduled the meeting for 10 a.m. at 273 Main Street.',
+            'details' => 'The agenda gave no proposed dollar amount. It also listed approval of minutes and member reports.',
             'public_source' => 'https://www.wareham.gov/DocumentCenter/View/9530',
         ],
         '2106' => [
@@ -1482,9 +1532,9 @@ function newsroom_verified_event_copy(array $row, string $description): ?array
             'start' => '2026-12-30 14:00:00',
             'source_title' => 'Board of Sewer Commissioners Meeting Agenda 12-30-2026',
             'digest' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-            'title' => 'Wareham sewer commissioners meet December 30',
-            'summary' => 'The Board of Sewer Commissioners meets Wednesday, December 30, at 2 p.m. in Room 520 of the Multi-Service Center, 48 Marion Road.',
-            'details' => 'WCTV will broadcast the meeting live on Comcast channel 26 and Verizon channel 29. The board lists its next meeting and workshop for January 14 at 2 p.m. in the same room.',
+            'title' => 'December 30 sewer board meeting notice',
+            'summary' => 'The Board of Sewer Commissioners scheduled its December 30 meeting for 2 p.m. in Room 520 of the Multi-Service Center, 48 Marion Road.',
+            'details' => 'The notice listed WCTV coverage on Comcast channel 26 and Verizon channel 29. The board lists its next meeting and workshop for January 14 at 2 p.m. in the same room.',
             'public_source' => 'https://www.wareham.gov/DocumentCenter/View/9533',
         ],
         '2104' => [
