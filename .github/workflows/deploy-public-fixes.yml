@@ -92,6 +92,8 @@ jobs:
           mkdir db
           mkdir db/migrations
           set cmd:fail-exit yes
+          set xfer:use-temp-file true
+          set xfer:temp-file-name ".upload-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-*"
 
           put -O lib web/lib/publication.php
           put -O web/lib web/lib/publication.php
