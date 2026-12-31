@@ -1154,6 +1154,11 @@ function newsroom_event_presenter(array $row): array
         );
     }
     $remote = newsroom_remote_details($structured);
+    if (isset($edition) && !empty($remote['join_url'])) {
+        [$remote] = newsroom_correction_preview_zoom(
+            array_merge($row, ['story_type' => 'meeting_preview']), $remote, ''
+        );
+    }
     $locationName = newsroom_display_location(isset($row['location_name']) ? (string) $row['location_name'] : null);
     $correction = newsroom_correction_find(newsroom_correction_target('meeting_location', $row));
     if ($correction && $locationName === $correction['old_value']) {
