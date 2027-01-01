@@ -100,10 +100,11 @@ function newsroom_pill_style(array $signal): string
     </nav>
 
     <section class="rail-story" id="shellfishing-notice" aria-labelledby="shellfishing-heading">
-        <h2 id="shellfishing-heading">Wareham awaits state notice on shellfishing reopening</h2>
-        <p>Wareham announced a shellfishing closure beginning at noon Thursday, December 24. The Massachusetts Division of Marine Fisheries ordered the statewide closure ahead of forecast high winds, coastal flooding and heavy rain. Its order lists exceptions for conch and scallop adductor muscle.</p>
-        <p>As of 8:22 a.m. Sunday, December 27, the town still listed the closure. The state had scheduled a Saturday assessment, but its public notices showed no subsequent reopening for Wareham. The partial Buzzards Bay reopening dated December 23 preceded the statewide storm closure. Check the state’s reopening notices below for later changes.</p>
-        <p><a href="https://www.wareham.gov/AlertCenter.aspx?AID=Shellfishing-closed-effective-12242026-182">Wareham notice</a> · <a href="https://www.mass.gov/doc/122326-statewide-shellfish-closure-due-to-weather/download">State closure order</a> · <a href="https://www.mass.gov/lists/emergency-shellfish-closure-and-opening-notices">State reopening notices</a></p>
+        <h2 id="shellfishing-heading">State lifts storm closure for six Wareham-area shellfishing zones</h2>
+        <p>At sunrise Friday, January 1, the state lifted its storm closure for Stony Point Dike (BB33), Little Harbor/Bourne Cove (BB37), Sunset Cove (BB41), the East River system (BB42), Fisherman Cove (BB43) and Buttermilk Bay (BB44). The December 31 order restores each area’s prior status, subject to its management plan and local restrictions.</p>
+        <p>Wareham River (BB36), Onset Bay (BB40) and the other unlisted areas remain under the storm closure. Wareham says the Broad Marsh River and Millers Cove rainfall areas remain closed pending water tests. Prohibited beds stay closed, and seasonal and other local harvest restrictions still apply.</p>
+        <p>The town alert prints “32” where the state order names BB42. Check the town’s shellfish map and local restrictions before harvesting.</p>
+        <p><a href="https://www.bourne-ma.gov/DocumentCenter/View/13879/Emergency-Storm-Partial-Reopening-BB33-37-41-44_12-31-2026?bidId=">December 31 DMF order</a> · <a href="https://www.wareham.gov/AlertCenter.aspx?AID=176">Town update</a> · <a href="https://wareham.gov/261/Shellfish-Map-and-Information">Town map and restrictions</a></p>
     </section>
 
     <?php if ($sponsorStrip): ?>
@@ -207,8 +208,8 @@ function newsroom_pill_style(array $signal): string
 
     <section class="rail-story" id="bill-payment-change" aria-labelledby="bill-payment-heading">
         <h2 id="bill-payment-heading">Wareham changes online bill payments January 1</h2>
-        <p>Wareham will switch from City Hall Systems to Point &amp; Pay on January 1, 2027, for real estate, personal property and excise taxes and for sewer and trash bills, according to a December 30 town notice.</p>
-        <p>Automatic bill notifications from City Hall Systems will stop. Residents who want to keep receiving them can register with Point &amp; Pay through the town website. The notice also gives an updated mailing address for tax payments sent through a bank’s bill-pay service.</p>
+        <p>Wareham announced a January 1, 2027, switch from City Hall Systems to Point &amp; Pay for real estate, personal property and excise taxes and for sewer and trash bills, according to a December 30 town notice.</p>
+        <p>Automatic bill notifications from City Hall Systems will stop. The town says residents must register with Point &amp; Pay to continue notifications. On January 1, the town’s payment directory still listed City Hall Systems for these bills. The notice also gives an updated mailing address for tax payments sent through a bank’s bill-pay service.</p>
         <p><a href="https://www.wareham.gov/DocumentCenter/View/9542">Read the town notice</a> · <a href="https://www.wareham.gov/484/Pay">Town payment page</a></p>
     </section>
 
