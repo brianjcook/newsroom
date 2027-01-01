@@ -1467,6 +1467,14 @@ function newsroom_upper_cape_venue_correction(array $row): ?array
 function newsroom_verified_event_copy(array $row, string $description): ?array
 {
     $editions = [
+        '2107' => [
+            'start' => '2027-02-06 17:30:00',
+            'source_title' => 'Onset Bay Association Chili Contest',
+            'digest' => '4c356866747cbd8029b0fdcbf06f8726d136590f885415721ace032b9c26dec3',
+            'title' => 'Onset Bay Association seeks entries for February 6 chili contest',
+            'summary' => 'The Onset Bay Association lists its chili contest for Saturday, February 6, at 5:30 p.m. at Stone Path Malt, 11 Kendrick Road. The entry fee for cooks is $25.',
+            'details' => 'Entrants may bring two helpers at no extra charge. The association provides a table and serving supplies for each entry. Spectator tickets will be announced separately.',
+        ],
         '2110' => [
             'start' => '2027-01-06 18:00:00',
             'source_title' => 'Conservation Commission Notice of Public Hearing Meeting Agenda 1-6-2027',
