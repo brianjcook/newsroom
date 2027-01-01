@@ -162,6 +162,12 @@ jobs:
           python3 - <<'PYVERIFY'
           import time
           import subprocess
+          import re
+          from pathlib import Path
+
+          template = Path('web/public/index.php').read_text()
+          notices = re.findall(r'<section class="rail-story" id="[^"]+"[^>]*>.*?</section>', template, re.S)
+          static_notices = [notice for notice in notices if '<?' not in notice]
           for host in ['warehamtimes.com', 'www.warehamtimes.com']:
               for attempt in range(3):
                   for retry in range(2):
@@ -182,6 +188,21 @@ jobs:
                       raise SystemExit('Homepage still contains a database fatal error: ' + page[:2000])
                   if 'The Wareham Times' not in page or 'Lead Story' not in page:
                       raise SystemExit('Homepage did not render expected content')
+                  if any(notice not in page for notice in static_notices):
+                      raise SystemExit(f'{host} served an outdated homepage notice')
+          for line in page.splitlines():
+              if 'source check' in line.lower():
+                  print(re.sub(r'<[^>]+>', '', line).strip())
+          spotlight = re.search(r'<section class="front-page front-page--community">.*?<h2><a href="(/events/[0-9]+/[a-z0-9-]+)">([^<]+)</a>', page, re.S)
+          if spotlight:
+              path, title = spotlight.groups()
+              for route in [path, '/archive', '/calendar']:
+                  url = 'https://www.warehamtimes.com' + route + '?healthcheck=' + str(time.time_ns())
+                  rendered = subprocess.check_output(['curl', '-fsSL', '--retry', '2', '--max-time', '45', url], text=True)
+                  if route == path or f'href="{path}"' in rendered:
+                      if title not in rendered:
+                          raise SystemExit(f'Community listing headline mismatch on {route}')
+                      print(f'{route}: {title}')
           print('Six uncached homepage checks passed across both domains.')
           PYVERIFY
 
