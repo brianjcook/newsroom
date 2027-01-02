@@ -206,10 +206,17 @@ function newsroom_pill_style(array $signal): string
         </aside>
     </section>
 
+    <section class="rail-story" id="storm-damage-reports" aria-labelledby="storm-damage-heading">
+        <h2 id="storm-damage-heading">Wareham residents and businesses have until January 6 to report storm damage</h2>
+        <p>Wareham residents and business owners whose properties were damaged in the December 24–29 storms can report the damage to the Massachusetts Emergency Management Agency. The state’s survey is available until Wednesday, January 6, according to the flyer posted by the town.</p>
+        <p>The reports help the state assess whether Massachusetts qualifies for federal disaster assistance. Residents and businesses must apply separately if aid becomes available. Reporting damage does not guarantee payment. For help completing the form in another language or format, call Mass211 at 2-1-1.</p>
+        <p><a href="https://survey123.arcgis.com/share/c112a918e33a475d84992844963517cc">Report storm damage to MEMA</a> · <a href="https://www.wareham.gov/AlertCenter.aspx?AID=December-2429-Storm-Damage-Report-187">Wareham notice and flyer</a></p>
+    </section>
+
     <section class="rail-story" id="bill-payment-change" aria-labelledby="bill-payment-heading">
         <h2 id="bill-payment-heading">Wareham changes online bill payments January 1</h2>
         <p>Wareham announced a January 1, 2027, switch from City Hall Systems to Point &amp; Pay for real estate, personal property and excise taxes and for sewer and trash bills, according to a December 30 town notice.</p>
-        <p>Automatic bill notifications from City Hall Systems will stop. The town says residents must register with Point &amp; Pay to continue notifications. On January 1, the town’s payment directory still listed City Hall Systems for these bills. The notice also gives an updated mailing address for tax payments sent through a bank’s bill-pay service.</p>
+        <p>Automatic bill notifications from City Hall Systems will stop. The town says residents must register with Point &amp; Pay to continue notifications. At 8:43 a.m. January 2, the town’s payment directory still linked these bills to City Hall Systems. The notice also gives an updated mailing address for tax payments sent through a bank’s bill-pay service.</p>
         <p><a href="https://www.wareham.gov/DocumentCenter/View/9542">Read the town notice</a> · <a href="https://www.wareham.gov/484/Pay">Town payment page</a></p>
     </section>
 
